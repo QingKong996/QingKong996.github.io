@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, FileText, Layers, X, CornerDownLeft } from "lucide-react";
 import type { SearchDocument } from "@/lib/content";
+import { EASE_APPLE } from "./motion";
 
 type SearchScope = "all" | "post" | "work";
 
@@ -228,20 +229,20 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.2, ease: EASE_APPLE }}
             onClick={onClose}
-            className="fixed inset-0 bg-zinc-950/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/40 backdrop-blur-[3px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -10 }}
+            initial={{ opacity: 0, scale: 0.97, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-            className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111113]"
+            exit={{ opacity: 0, scale: 0.98, y: -8 }}
+            transition={{ duration: 0.28, ease: EASE_APPLE }}
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-xl border border-border bg-background shadow-2xl"
           >
-            <div className="flex items-center gap-3 border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
-              <Search className="h-4 w-4 shrink-0 text-zinc-400" />
+            <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+              <Search className="h-4 w-4 shrink-0 text-subtle" />
               <input
                 ref={inputRef}
                 type="text"
@@ -250,15 +251,15 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                   setQuery(e.target.value);
                   setActiveIndex(0);
                 }}
-                placeholder="检索文章标题、正文或作品..."
-                className="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+                placeholder="搜索文章或作品..."
+                className="w-full bg-transparent text-[15px] text-foreground placeholder:text-subtle focus:outline-none"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="清空搜索"
-                  className="rounded-md p-1 text-zinc-400 transition hover:text-zinc-700 dark:hover:text-zinc-200"
+                  className="rounded p-1 text-subtle transition-colors hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -266,13 +267,13 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="font-mono text-[11px] font-medium text-zinc-400 transition hover:text-zinc-700 dark:hover:text-zinc-200"
+                className="font-mono text-xs text-subtle transition-colors hover:text-foreground"
               >
                 ESC
               </button>
             </div>
 
-            <div className="flex items-center gap-4 border-b border-zinc-100 px-5 py-2.5 dark:border-zinc-800/80">
+            <div className="flex items-center gap-5 border-b border-border/70 px-4 py-2.5">
               {(
                 [
                   { id: "all", label: "全部" },
@@ -289,59 +290,48 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                       setScope(tab.id);
                       setActiveIndex(0);
                     }}
-                    className={`relative py-1 text-xs font-medium transition-colors ${
+                    className={`relative py-0.5 text-sm transition-colors ${
                       active
-                        ? "text-zinc-950 dark:text-zinc-50"
-                        : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                        ? "font-medium text-foreground"
+                        : "text-muted hover:text-foreground"
                     }`}
                   >
                     {tab.label}
                     {active ? (
                       <motion.span
-                        layoutId="search-scope-underline"
-                        transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                        className="absolute inset-x-0 -bottom-[10px] h-[2px] bg-emerald-600 dark:bg-emerald-400"
+                        layoutId="search-scope-indicator"
+                        transition={{ duration: 0.3, ease: EASE_APPLE }}
+                        className="absolute inset-x-0 -bottom-[10px] h-[1.5px] bg-foreground"
                       />
                     ) : null}
                   </button>
                 );
               })}
-              <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-400">
-                {results.length} 条结果
+              <span className="ml-auto font-mono text-xs tabular-nums text-subtle">
+                {results.length} 条
               </span>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto px-2 py-2">
+            <div className="max-h-[55vh] overflow-y-auto p-1.5">
               {results.length === 0 ? (
-                <div className="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                  没有找到与「{query}」匹配的文章或作品
+                <div className="py-12 text-center text-sm text-muted">
+                  没有找到与「{query}」匹配的内容
                 </div>
               ) : (
-                <ul className="divide-y divide-zinc-100 dark:divide-zinc-800/70">
+                <ul>
                   {results.map((item, index) => {
                     const active = index === safeActiveIndex;
                     return (
-                      <li key={item.id} className="relative">
+                      <li key={item.id}>
                         <button
                           type="button"
                           onMouseEnter={() => setActiveIndex(index)}
                           onClick={() => navigateTo(item.url)}
-                          className="relative flex w-full items-start gap-3.5 rounded-xl px-3.5 py-3 text-left transition-colors"
+                          className={`flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left transition-colors ${
+                            active ? "bg-surface" : ""
+                          }`}
                         >
-                          {active ? (
-                            <motion.span
-                              layoutId="search-active-row"
-                              transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                              className="absolute inset-0 -z-10 rounded-xl bg-zinc-100 dark:bg-zinc-900"
-                            />
-                          ) : null}
-                          <span
-                            className={`mt-0.5 shrink-0 ${
-                              item.type === "post"
-                                ? "text-zinc-500 dark:text-zinc-400"
-                                : "text-emerald-600 dark:text-emerald-400"
-                            }`}
-                          >
+                          <span className="mt-0.5 shrink-0 text-subtle">
                             {item.type === "post" ? (
                               <FileText className="h-4 w-4" />
                             ) : (
@@ -349,36 +339,25 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                             )}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
+                            <div className="flex items-baseline gap-2">
+                              <span className="truncate text-[15px] font-medium text-foreground">
                                 {item.title}
                               </span>
-                              <span
-                                className={`shrink-0 font-mono text-[10px] font-medium ${
-                                  item.type === "post"
-                                    ? "text-zinc-500 dark:text-zinc-400"
-                                    : "text-emerald-600 dark:text-emerald-400"
-                                }`}
-                              >
+                              <span className="shrink-0 text-xs text-subtle">
                                 {item.type === "post" ? "文章" : "作品"}
                               </span>
                               {item.dateOrYear ? (
-                                <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-zinc-400">
+                                <span className="ml-auto shrink-0 font-mono text-xs tabular-nums text-subtle">
                                   {item.dateOrYear}
                                 </span>
                               ) : null}
                             </div>
-                            <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            <p className="mt-0.5 line-clamp-1 text-sm text-muted">
                               {item.description}
                             </p>
-                            {item.tags.length > 0 ? (
-                              <p className="mt-1 truncate font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
-                                {item.tags.slice(0, 4).join(" · ")}
-                              </p>
-                            ) : null}
                           </div>
                           {active ? (
-                            <CornerDownLeft className="mt-1.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <CornerDownLeft className="mt-1 h-3.5 w-3.5 shrink-0 text-muted" />
                           ) : null}
                         </button>
                       </li>
@@ -388,9 +367,9 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-zinc-100 px-5 py-2.5 font-mono text-[11px] text-zinc-400 dark:border-zinc-800/80">
+            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2.5 font-mono text-xs text-subtle">
               <span>↑↓ 选择 · Enter 打开</span>
-              <span>文章与作品联合检索</span>
+              <span>Esc 关闭</span>
             </div>
           </motion.div>
         </div>

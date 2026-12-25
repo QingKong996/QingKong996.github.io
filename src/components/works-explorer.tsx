@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Search, X } from "lucide-react";
 import type { WorkMeta } from "@/lib/content";
 import { WorkCard } from "./work-card";
+import { EASE_APPLE } from "./motion";
 
 interface WorksExplorerProps {
   works: WorkMeta[];
@@ -32,78 +33,77 @@ export function WorksExplorer({ works, categories }: WorksExplorerProps) {
   }, [works, query, selectedCategory]);
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-4 border-b border-zinc-200 pb-5 dark:border-zinc-800">
-        <div className="relative flex items-center border-b border-zinc-200 pb-2 transition-colors focus-within:border-emerald-600 dark:border-zinc-800 dark:focus-within:border-emerald-400">
-          <Search className="mr-3 h-4 w-4 shrink-0 text-zinc-400" />
+    <div>
+      <div className="space-y-4 border-b border-border pb-5">
+        <div className="flex items-center gap-3 border-b border-border/70 pb-3 transition-colors focus-within:border-foreground">
+          <Search className="h-4 w-4 shrink-0 text-subtle" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="按作品名称、简介或技术栈检索..."
+            placeholder="搜索作品或技术栈..."
             aria-label="检索作品"
-            className="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+            className="w-full bg-transparent text-base text-foreground placeholder:text-subtle focus:outline-none"
           />
           {query ? (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="清空作品搜索"
-              className="ml-2 rounded-md p-1 text-zinc-400 transition hover:text-zinc-700 dark:hover:text-zinc-200"
+              className="rounded p-1 text-subtle transition-colors hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {["全部", ...categories].map((category) => {
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`relative rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  active
-                    ? "text-white dark:text-zinc-950"
-                    : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
-                }`}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="works-category-pill"
-                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-zinc-950 dark:bg-zinc-100"
-                  />
-                ) : null}
-                {category === "全部" ? "全部作品" : category}
-              </button>
-            );
-          })}
-          <span className="ml-auto font-mono text-xs tabular-nums text-zinc-400">
-            {filteredWorks.length} / {works.length}
-          </span>
-        </div>
+        {categories.length > 1 ? (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+            {["全部", ...categories].map((category) => {
+              const active = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`relative cursor-pointer pb-1 transition-colors ${
+                    active
+                      ? "font-medium text-foreground"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {category}
+                  {active ? (
+                    <motion.span
+                      layoutId="works-category-underline"
+                      transition={{ duration: 0.34, ease: EASE_APPLE }}
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-foreground"
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+            {query || selectedCategory !== "全部" ? (
+              <span className="ml-auto font-mono text-sm tabular-nums text-subtle">
+                {filteredWorks.length} / {works.length}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       {filteredWorks.length === 0 ? (
-        <div className="py-16 text-center text-sm text-zinc-500 dark:text-zinc-400">
-          没有符合条件的作品，试试其他关键词或切换分类。
+        <div className="py-20 text-center text-base text-muted">
+          没有符合条件的作品。
         </div>
       ) : (
-        <motion.div
-          layout
-          className={`grid grid-cols-1 gap-6 ${
-            filteredWorks.length >= 3 ? "md:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2"
-          }`}
-        >
+        <div className="mt-2 divide-y divide-border">
           <AnimatePresence mode="popLayout">
             {filteredWorks.map((work, index) => (
               <WorkCard key={work.slug} work={work} index={index} />
             ))}
           </AnimatePresence>
-        </motion.div>
+        </div>
       )}
     </div>
   );

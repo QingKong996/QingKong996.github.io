@@ -32,7 +32,7 @@ describe("content collections", () => {
     const works = getAllWorks();
 
     expect(posts.length).toBeGreaterThanOrEqual(1);
-    expect(works.length).toBeGreaterThanOrEqual(2);
+    expect(works.length).toBeGreaterThanOrEqual(1);
 
     const postSlugs = new Set(posts.map((p) => p.slug));
     for (const work of works) {

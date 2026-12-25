@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getAllWorkCategories, getAllWorks } from "@/lib/content";
+import { getAllWorks } from "@/lib/content";
 import { loadOgFonts } from "@/lib/og-fonts";
 import {
   createSectionOgImage,
@@ -11,14 +11,11 @@ export const dynamic = "force-static";
 
 export async function GET() {
   const workCount = getAllWorks().length;
-  const categories = getAllWorkCategories();
   const props = {
-    eyebrow: "INDEPENDENT WORKS · 独立作品集",
-    meta: `${String(workCount).padStart(2, "0")} 个作品`,
-    title: "开源项目与工程实验",
-    description: "独立于博客文章维护的开源项目、桌面应用与全栈实践。",
-    pills: categories.length > 0 ? categories.slice(0, 4) : ["AI Agent", "Full-Stack", "Open Source"],
-    accent: "#38bdf8",
+    label: "作品",
+    meta: `${workCount} 个`,
+    title: "作品",
+    description: "开源项目、桌面应用与全栈工程实践。",
   };
   const fonts = await loadOgFonts(getSectionOgText(props));
 

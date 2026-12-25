@@ -1,7 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Info, Lightbulb, AlertTriangle } from "lucide-react";
 import { CodeBlock } from "./code-block";
 
 interface CalloutProps {
@@ -13,50 +12,40 @@ interface CalloutProps {
 export function Callout({ type = "info", title, children }: CalloutProps) {
   const styles = {
     info: {
-      box: "border-l-2 border-zinc-400 bg-zinc-100/80 text-zinc-800 dark:border-zinc-500 dark:bg-zinc-900/70 dark:text-zinc-200",
-      icon: <Info className="mt-0.5 h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-300" />,
+      box: "border-l-2 border-border bg-surface/85",
       defaultTitle: "说明",
     },
     tip: {
-      box: "border-l-2 border-emerald-500 bg-emerald-500/8 text-zinc-800 dark:border-emerald-400 dark:bg-emerald-400/10 dark:text-zinc-200",
-      icon: (
-        <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-      ),
+      box: "border-l-2 border-foreground/50 bg-surface/85",
       defaultTitle: "提示",
     },
     warning: {
-      box: "border-l-2 border-amber-500 bg-amber-500/8 text-zinc-800 dark:border-amber-400 dark:bg-amber-400/10 dark:text-zinc-200",
-      icon: (
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-      ),
+      box: "border-l-2 border-amber-600/70 bg-amber-500/5 dark:border-amber-400/60 dark:bg-amber-400/6",
       defaultTitle: "注意",
     },
   }[type];
 
   return (
-    <aside className={`my-6 flex gap-3 rounded-r-xl px-4 py-3.5 text-sm leading-relaxed ${styles.box}`}>
-      {styles.icon}
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="font-semibold text-zinc-950 dark:text-zinc-50">
-          {title ?? styles.defaultTitle}
-        </p>
-        <div className="text-zinc-700 dark:text-zinc-300 [&>p]:my-1">{children}</div>
-      </div>
+    <aside className={`my-8 px-5 py-4 text-[15px] leading-relaxed ${styles.box}`}>
+      <p className="font-medium text-foreground">
+        {title ?? styles.defaultTitle}
+      </p>
+      <div className="mt-1.5 text-muted [&>p]:my-1.5">{children}</div>
     </aside>
   );
 }
 
 export function TechBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
-      #{children}
+    <span className="inline-flex items-center font-mono text-sm text-muted">
+      {children}
     </span>
   );
 }
 
 export function MetricGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="my-8 grid grid-cols-1 divide-y divide-zinc-200 border-y border-zinc-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-zinc-800 dark:border-zinc-800">
+    <div className="my-10 grid grid-cols-1 divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
       {children}
     </div>
   );
@@ -72,14 +61,12 @@ export function MetricCard({
   note?: string;
 }) {
   return (
-    <div className="py-4 sm:px-5 sm:first:pl-0 sm:last:pr-0">
-      <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-        {label}
-      </p>
-      <p className="mt-1.5 font-mono text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+    <div className="py-5 sm:px-6 sm:first:pl-0 sm:last:pr-0">
+      <p className="font-mono text-xs text-subtle">{label}</p>
+      <p className="mt-2 font-mono text-xl font-medium tracking-tight text-foreground">
         {value}
       </p>
-      {note ? <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{note}</p> : null}
+      {note ? <p className="mt-1.5 text-sm text-muted">{note}</p> : null}
     </div>
   );
 }
@@ -91,7 +78,7 @@ export const mdxComponents: MDXComponents = {
   MetricCard,
   h1: ({ children, ...props }) => (
     <h1
-      className="mt-10 mb-4 scroll-mt-24 text-3xl font-bold tracking-tight text-zinc-950 first:mt-0 dark:text-zinc-50"
+      className="mt-12 mb-5 scroll-mt-20 text-3xl font-semibold tracking-[-0.03em] text-foreground first:mt-0"
       {...props}
     >
       {children}
@@ -99,7 +86,7 @@ export const mdxComponents: MDXComponents = {
   ),
   h2: ({ children, ...props }) => (
     <h2
-      className="mt-10 mb-3 scroll-mt-24 border-b border-zinc-200 pb-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:border-zinc-800 dark:text-zinc-50"
+      className="mt-14 mb-4 scroll-mt-20 border-b border-border/70 pb-3 text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[26px]"
       {...props}
     >
       {children}
@@ -107,7 +94,7 @@ export const mdxComponents: MDXComponents = {
   ),
   h3: ({ children, ...props }) => (
     <h3
-      className="mt-8 mb-3 scroll-mt-24 text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100"
+      className="mt-10 mb-3 scroll-mt-20 text-xl font-semibold tracking-[-0.02em] text-foreground"
       {...props}
     >
       {children}
@@ -115,21 +102,21 @@ export const mdxComponents: MDXComponents = {
   ),
   h4: ({ children, ...props }) => (
     <h4
-      className="mt-6 mb-2 scroll-mt-24 text-base font-semibold text-zinc-900 dark:text-zinc-100"
+      className="mt-8 mb-2.5 scroll-mt-20 text-base font-semibold text-foreground"
       {...props}
     >
       {children}
     </h4>
   ),
   p: ({ children, ...props }) => (
-    <p className="my-4 leading-[1.8] text-zinc-700 dark:text-zinc-300" {...props}>
+    <p className="my-5 text-[17px] leading-[1.85] text-foreground/85" {...props}>
       {children}
     </p>
   ),
   a: ({ href = "", children, ...props }) => {
     const isExternal = href.startsWith("http://") || href.startsWith("https://");
     const className =
-      "font-medium text-zinc-950 underline decoration-emerald-500/60 underline-offset-4 transition hover:decoration-emerald-500 dark:text-zinc-100 dark:decoration-emerald-400/60 dark:hover:decoration-emerald-400";
+      "text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground";
 
     if (isExternal) {
       return (
@@ -155,7 +142,7 @@ export const mdxComponents: MDXComponents = {
   },
   ul: ({ children, ...props }) => (
     <ul
-      className="my-4 list-disc space-y-2 pl-6 text-zinc-700 marker:text-emerald-600/75 dark:text-zinc-300 dark:marker:text-emerald-400/75"
+      className="my-5 list-disc space-y-2.5 pl-6 text-[17px] text-foreground/85 marker:text-subtle"
       {...props}
     >
       {children}
@@ -163,50 +150,50 @@ export const mdxComponents: MDXComponents = {
   ),
   ol: ({ children, ...props }) => (
     <ol
-      className="my-4 list-decimal space-y-2 pl-6 text-zinc-700 marker:text-zinc-500 dark:text-zinc-300 dark:marker:text-zinc-400"
+      className="my-5 list-decimal space-y-2.5 pl-6 text-[17px] text-foreground/85 marker:text-subtle"
       {...props}
     >
       {children}
     </ol>
   ),
   li: ({ children, ...props }) => (
-    <li className="leading-[1.75]" {...props}>
+    <li className="leading-[1.8]" {...props}>
       {children}
     </li>
   ),
   blockquote: ({ children, ...props }) => (
     <blockquote
-      className="my-6 border-l-2 border-emerald-500/70 pl-4 italic text-zinc-600 dark:border-emerald-400/70 dark:text-zinc-400"
+      className="my-8 border-l-2 border-border pl-5 text-muted"
       {...props}
     >
       {children}
     </blockquote>
   ),
-  hr: (props) => <hr className="my-8 border-zinc-200 dark:border-zinc-800" {...props} />,
+  hr: (props) => <hr className="my-10 border-border" {...props} />,
   table: ({ children, ...props }) => (
-    <div className="my-6 overflow-x-auto border-y border-zinc-200 dark:border-zinc-800">
-      <table className="w-full border-collapse text-left text-sm" {...props}>
+    <div className="my-8 overflow-x-auto border-y border-border">
+      <table className="w-full border-collapse text-left text-[15px]" {...props}>
         {children}
       </table>
     </div>
   ),
   thead: ({ children, ...props }) => (
-    <thead className="border-b border-zinc-200 text-zinc-900 dark:border-zinc-800 dark:text-zinc-100" {...props}>
+    <thead className="border-b border-border text-foreground" {...props}>
       {children}
     </thead>
   ),
   tr: ({ children, ...props }) => (
-    <tr className="border-b border-zinc-200/70 last:border-b-0 dark:border-zinc-800/70" {...props}>
+    <tr className="border-b border-border/60 last:border-b-0" {...props}>
       {children}
     </tr>
   ),
   th: ({ children, ...props }) => (
-    <th className="px-3 py-2.5 font-semibold" {...props}>
+    <th className="px-4 py-3 font-medium" {...props}>
       {children}
     </th>
   ),
   td: ({ children, ...props }) => (
-    <td className="px-3 py-2.5 text-zinc-700 dark:text-zinc-300" {...props}>
+    <td className="px-4 py-3 text-muted" {...props}>
       {children}
     </td>
   ),
@@ -222,7 +209,7 @@ export const mdxComponents: MDXComponents = {
     }
     return (
       <code
-        className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.875em] text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+        className="rounded bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-foreground"
         {...props}
       >
         {children}
@@ -231,6 +218,6 @@ export const mdxComponents: MDXComponents = {
   },
   img: ({ alt = "", ...props }) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} className="my-6 rounded-xl" {...props} />
+    <img alt={alt} className="my-8 rounded-lg" {...props} />
   ),
 };
