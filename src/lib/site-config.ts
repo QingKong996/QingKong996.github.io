@@ -84,7 +84,7 @@ export const siteConfig = {
       external: true,
     },
     {
-      title: "X / Twitter",
+      title: "X",
       subtitle: "@QingKong007",
       href: "https://x.com/QingKong007",
       icon: "twitter",
@@ -92,7 +92,7 @@ export const siteConfig = {
     },
     {
       title: "RSS",
-      subtitle: "rss.xml · 订阅文章更新",
+      subtitle: "/rss.xml",
       href: "/rss.xml",
       icon: "rss",
       external: false,
@@ -113,7 +113,7 @@ export const siteConfig = {
     },
     {
       title: "QQ",
-      subtitle: "3395448530 · 点击复制",
+      subtitle: "3395448530",
       copyText: "3395448530",
       icon: "qq",
     },

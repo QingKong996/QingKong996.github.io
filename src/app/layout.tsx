@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MotionProvider } from "@/components/motion";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ScrollTopDock } from "@/components/scroll-top-dock";
 import { JsonLd } from "@/components/json-ld";
 import { getSearchDocuments } from "@/lib/content";
 import { openGraphImage } from "@/lib/og-image";
@@ -83,12 +83,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={siteSchema} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-emerald-500/20 selection:text-zinc-950 dark:selection:bg-emerald-400/25 dark:selection:text-zinc-50">
+      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-foreground/12 selection:text-foreground">
         <ThemeProvider>
-          <SiteHeader searchDocuments={searchDocuments} />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-          <ScrollTopDock />
+          <MotionProvider>
+            <SiteHeader searchDocuments={searchDocuments} />
+            <main className="flex-1">{children}</main>
+            <SiteFooter />
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>
