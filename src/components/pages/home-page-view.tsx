@@ -17,7 +17,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
 
       <section className="mx-auto max-w-5xl px-6 pt-36 pb-44 sm:px-8 sm:pt-52 sm:pb-64">
         <ScrollRise distance={24} scaleFrom={0.99} className="text-center">
-          <h2 className="text-3xl font-medium tracking-[-0.03em] text-foreground sm:text-[40px]">
+          <h2 className="font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-[40px]">
             {t("worksHeading")}
           </h2>
           <Link
@@ -42,7 +42,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
               <ScrollRise key={work.slug} distance={32} scaleFrom={0.985}>
                 <article className="group relative flex h-full flex-col justify-between">
                   <div>
-                    <h3 className="text-3xl font-medium tracking-[-0.025em] text-foreground transition-opacity duration-300 group-hover:opacity-75 sm:text-4xl">
+                    <h3 className="font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground transition-opacity duration-300 group-hover:opacity-75 sm:text-4xl">
                       <Link
                         href={getLocalizedPath(locale, `/works/${work.slug}`)}
                         className="after:absolute after:inset-0 focus:outline-none"
@@ -99,7 +99,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
 
       <section className="mx-auto max-w-5xl px-6 pt-44 pb-48 sm:px-8 sm:pt-64 sm:pb-72">
         <ScrollRise distance={24} scaleFrom={0.99} className="text-center">
-          <h2 className="text-3xl font-medium tracking-[-0.03em] text-foreground sm:text-[40px]">
+          <h2 className="font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-[40px]">
             {t("postsHeading")}
           </h2>
           <Link
@@ -124,7 +124,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
                 className="group block transition-opacity duration-300 hover:opacity-75"
               >
                 <div className="flex items-baseline justify-between gap-6">
-                  <h3 className="text-xl font-medium tracking-[-0.02em] text-foreground sm:text-[22px]">
+                  <h3 className="font-serif text-xl font-semibold tracking-[-0.015em] text-foreground sm:text-[22px]">
                     {post.title}
                   </h3>
                   <time

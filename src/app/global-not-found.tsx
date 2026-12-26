@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Serif_SC, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+});
+
+const notoSerifSc = Noto_Serif_SC({
+  variable: "--font-noto-serif-sc",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -35,14 +49,14 @@ export default function GlobalNotFound() {
     <html
       lang="zh-CN"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${sourceSerif.variable} ${notoSerifSc.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col items-center justify-center bg-background px-6 text-center text-foreground">
         <p className="font-mono text-sm text-subtle">404</p>
-        <h1 className="mt-3 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+        <h1 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
           页面未找到 / Page Not Found
         </h1>
         <div className="mt-8 flex items-center gap-6 text-[15px] text-muted">

@@ -45,7 +45,7 @@ export function HomeHero() {
           initial={{ opacity: 0, y: 22, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.9, ease: EASE_APPLE }}
-          className="text-5xl font-medium tracking-[-0.03em] text-foreground sm:text-6xl md:text-[72px] md:leading-[1.08]"
+          className="font-serif text-5xl font-semibold tracking-[-0.02em] text-foreground sm:text-6xl md:text-[72px] md:leading-[1.08]"
         >
           {meta.brandName}
         </motion.h1>

@@ -94,7 +94,7 @@ export async function PostDetailView({
                 <Reveal immediate blur y={20} delay={0.08} duration={0.75}>
                   <h1
                     data-pagefind-meta="title"
-                    className="mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl md:text-[42px] md:leading-[1.2]"
+                    className="mt-4 text-balance font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-4xl md:text-[42px] md:leading-[1.22]"
                   >
                     {post.title}
                   </h1>

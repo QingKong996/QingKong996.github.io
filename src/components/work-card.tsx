@@ -26,7 +26,7 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
       className="py-8 sm:py-10"
     >
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-xl font-medium tracking-[-0.02em] text-foreground sm:text-2xl">
+        <h3 className="font-serif text-xl font-semibold tracking-[-0.015em] text-foreground sm:text-2xl">
           <Link
             href={getLocalizedPath(locale, `/works/${work.slug}`)}
             className="transition-opacity hover:opacity-70"
