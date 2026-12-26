@@ -38,34 +38,30 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
         {work.summary}
       </p>
 
-      <div className="mt-4 flex items-center justify-between gap-4 text-[13px] text-subtle">
-        <span className="min-w-0 flex-1 truncate">{work.category}</span>
-
-        {work.repoUrl || work.demoUrl ? (
-          <div className="flex shrink-0 items-center gap-5">
-            {work.demoUrl ? (
-              <a
-                href={work.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-foreground"
-              >
-                访问
-              </a>
-            ) : null}
-            {work.repoUrl ? (
-              <a
-                href={work.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-foreground"
-              >
-                源码
-              </a>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+      {work.repoUrl || work.demoUrl ? (
+        <div className="mt-4 flex items-center gap-5 text-[13px] text-subtle">
+          {work.demoUrl ? (
+            <a
+              href={work.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
+              访问
+            </a>
+          ) : null}
+          {work.repoUrl ? (
+            <a
+              href={work.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
+              源码
+            </a>
+          ) : null}
+        </div>
+      ) : null}
     </motion.article>
   );
 }

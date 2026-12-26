@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllWorkCategories, getAllWorks } from "@/lib/content";
+import { getAllWorks } from "@/lib/content";
 import { createSocialImage } from "@/lib/og-image";
 import { siteConfig } from "@/lib/site-config";
 import { Reveal } from "@/components/motion";
@@ -50,8 +50,6 @@ export default function WorksPage() {
     featured: work.featured,
     order: work.order,
   }));
-  const categories = getAllWorkCategories();
-
   return (
     <div className="mx-auto max-w-4xl px-6 py-20 sm:px-8 sm:py-28">
       <header className="mb-14 sm:mb-16">
@@ -67,7 +65,7 @@ export default function WorksPage() {
         </Reveal>
       </header>
 
-      <WorksExplorer works={works} categories={categories} />
+      <WorksExplorer works={works} />
     </div>
   );
 }
