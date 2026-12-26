@@ -26,7 +26,7 @@ export function WorksPageView({ locale }: { locale: Locale }) {
     <div className="mx-auto max-w-4xl px-6 py-20 sm:px-8 sm:py-28">
       <header className="mb-14 sm:mb-16">
         <Reveal immediate blur y={18}>
-          <h1 className="text-4xl font-medium tracking-[-0.03em] text-foreground sm:text-5xl">
+          <h1 className="font-serif text-4xl font-semibold tracking-[-0.02em] text-foreground sm:text-5xl">
             {t("title")}
           </h1>
         </Reveal>

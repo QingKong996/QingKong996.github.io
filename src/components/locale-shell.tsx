@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Serif_SC, Source_Serif_4 } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { LOCALE_STORAGE_KEY, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/translator";
@@ -15,12 +15,27 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  display: "swap",
+});
+
+const notoSerifSc = Noto_Serif_SC({
+  variable: "--font-noto-serif-sc",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
-export const rootHtmlClassName = `${geistSans.variable} ${geistMono.variable} h-full antialiased`;
+export const rootHtmlClassName = `${geistSans.variable} ${sourceSerif.variable} ${notoSerifSc.variable} ${geistMono.variable} h-full antialiased`;
 
 export const themeInitScript = `
 (() => {

@@ -64,7 +64,7 @@ export async function WorkDetailView({
           <Reveal immediate blur y={20} delay={0.08} duration={0.75}>
             <h1
               data-pagefind-meta="title"
-              className="mt-4 text-balance text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl"
+              className="mt-4 text-balance font-serif text-4xl font-semibold tracking-[-0.025em] text-foreground sm:text-5xl"
             >
               {work.title}
             </h1>

@@ -78,7 +78,7 @@ export const mdxComponents: MDXComponents = {
   MetricCard,
   h1: ({ children, ...props }) => (
     <h1
-      className="mt-12 mb-5 scroll-mt-20 text-3xl font-semibold tracking-[-0.03em] text-foreground first:mt-0"
+      className="mt-12 mb-5 scroll-mt-20 font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground first:mt-0"
       {...props}
     >
       {children}
@@ -86,7 +86,7 @@ export const mdxComponents: MDXComponents = {
   ),
   h2: ({ children, ...props }) => (
     <h2
-      className="mt-14 mb-4 scroll-mt-20 border-b border-border/70 pb-3 text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[26px]"
+      className="mt-14 mb-4 scroll-mt-20 border-b border-border/70 pb-3 font-serif text-2xl font-semibold tracking-[-0.015em] text-foreground sm:text-[26px]"
       {...props}
     >
       {children}
@@ -94,7 +94,7 @@ export const mdxComponents: MDXComponents = {
   ),
   h3: ({ children, ...props }) => (
     <h3
-      className="mt-10 mb-3 scroll-mt-20 text-xl font-semibold tracking-[-0.02em] text-foreground"
+      className="mt-10 mb-3 scroll-mt-20 font-serif text-xl font-semibold tracking-[-0.01em] text-foreground"
       {...props}
     >
       {children}
@@ -102,7 +102,7 @@ export const mdxComponents: MDXComponents = {
   ),
   h4: ({ children, ...props }) => (
     <h4
-      className="mt-8 mb-2.5 scroll-mt-20 text-base font-semibold text-foreground"
+      className="mt-8 mb-2.5 scroll-mt-20 font-serif text-base font-semibold text-foreground"
       {...props}
     >
       {children}
