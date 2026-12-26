@@ -1,9 +1,13 @@
+import {
+  DEFAULT_LOCALE,
+  getLocalizedPath,
+  LOCALE_META,
+  type Locale,
+} from "@/i18n/config";
 import type { PostEntry, WorkEntry } from "./content";
 import { siteConfig } from "./site-config";
 
-const SITE_URL = `${siteConfig.url}/`;
-const PERSON_ID = `${SITE_URL}#person`;
-const WEBSITE_ID = `${SITE_URL}#website`;
+const PERSON_ID = `${siteConfig.url}/#person`;
 
 const PROGRAMMING_LANGUAGES = new Set([
   "Go",
@@ -23,6 +27,14 @@ const RUNTIME_PLATFORMS = new Set(["Electron", "Web", "Node.js", "Browser"]);
 
 export type JsonLdData = Record<string, unknown>;
 
+function getSiteUrl(locale: Locale): string {
+  return new URL(getLocalizedPath(locale, "/"), siteConfig.url).toString();
+}
+
+function getWebsiteId(locale: Locale): string {
+  return `${getSiteUrl(locale)}#website`;
+}
+
 function getSameAsLinks(): string[] {
   return siteConfig.linktree
     .filter((item) => item.icon === "github" || item.icon === "twitter")
@@ -38,29 +50,36 @@ function getKnownTopics(): string[] {
   );
 }
 
-export function buildSiteSchema(): JsonLdData {
+export function buildSiteSchema(locale: Locale = DEFAULT_LOCALE): JsonLdData {
+  const meta = LOCALE_META[locale];
+  const siteUrl = getSiteUrl(locale);
+  const websiteId = getWebsiteId(locale);
+
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Person",
         "@id": PERSON_ID,
-        "name": siteConfig.name,
-        "alternateName": ["青空", siteConfig.handle.replace(/^@/, "")],
-        "url": SITE_URL,
-        "description": siteConfig.role,
-        "sameAs": getSameAsLinks(),
-        "knowsAbout": getKnownTopics(),
+        name: meta.brandName,
+        alternateName: [
+          locale === "zh" ? "QingKong" : "青空",
+          siteConfig.handle.replace(/^@/, ""),
+        ],
+        url: siteUrl,
+        description: meta.role,
+        sameAs: getSameAsLinks(),
+        knowsAbout: getKnownTopics(),
       },
       {
         "@type": "WebSite",
-        "@id": WEBSITE_ID,
-        "name": siteConfig.displayName,
-        "alternateName": [siteConfig.handle.replace(/^@/, "")],
-        "url": SITE_URL,
-        "description": siteConfig.role,
-        "inLanguage": "zh-CN",
-        "publisher": {
+        "@id": websiteId,
+        name: meta.brandName,
+        alternateName: [siteConfig.handle.replace(/^@/, "")],
+        url: siteUrl,
+        description: meta.role,
+        inLanguage: meta.htmlLang,
+        publisher: {
           "@id": PERSON_ID,
         },
       },
@@ -68,34 +87,48 @@ export function buildSiteSchema(): JsonLdData {
   };
 }
 
-export function buildPostSchema(post: PostEntry): JsonLdData {
-  const url = `${siteConfig.url}/posts/${post.slug}/`;
+export function buildPostSchema(
+  post: PostEntry,
+  locale: Locale = DEFAULT_LOCALE,
+): JsonLdData {
+  const meta = LOCALE_META[locale];
+  const url = new URL(
+    getLocalizedPath(locale, `/posts/${post.slug}/`),
+    siteConfig.url,
+  ).toString();
 
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": `${url}#article`,
-    "headline": post.title,
-    "description": post.description,
-    "url": url,
-    "datePublished": post.date,
-    "inLanguage": "zh-CN",
-    "image": `${url}og.png`,
-    "isPartOf": {
-      "@id": WEBSITE_ID,
+    headline: post.title,
+    description: post.description,
+    url,
+    datePublished: post.date,
+    inLanguage: meta.htmlLang,
+    image: `${url}og.png`,
+    isPartOf: {
+      "@id": getWebsiteId(locale),
     },
-    "publisher": {
+    publisher: {
       "@id": PERSON_ID,
     },
-    "mainEntityOfPage": {
+    mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
     },
   };
 }
 
-export function buildWorkSchema(work: WorkEntry): JsonLdData {
-  const url = `${siteConfig.url}/works/${work.slug}/`;
+export function buildWorkSchema(
+  work: WorkEntry,
+  locale: Locale = DEFAULT_LOCALE,
+): JsonLdData {
+  const meta = LOCALE_META[locale];
+  const url = new URL(
+    getLocalizedPath(locale, `/works/${work.slug}/`),
+    siteConfig.url,
+  ).toString();
   const programmingLanguages = work.techStack.filter((tech) =>
     PROGRAMMING_LANGUAGES.has(tech),
   );
@@ -107,17 +140,17 @@ export function buildWorkSchema(work: WorkEntry): JsonLdData {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "@id": `${url}#project`,
-    "name": work.title,
-    "description": work.summary,
-    "url": url,
-    "inLanguage": "zh-CN",
-    "isPartOf": {
-      "@id": WEBSITE_ID,
+    name: work.title,
+    description: work.summary,
+    url,
+    inLanguage: meta.htmlLang,
+    isPartOf: {
+      "@id": getWebsiteId(locale),
     },
-    "publisher": {
+    publisher: {
       "@id": PERSON_ID,
     },
-    "mainEntityOfPage": {
+    mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
     },

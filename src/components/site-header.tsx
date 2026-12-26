@@ -3,25 +3,36 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { Search } from "lucide-react";
+import {
+  getLocalizedPath,
+  LOCALE_META,
+  stripLocalePrefix,
+  type Locale,
+} from "@/i18n/config";
+import type { SearchDocument } from "@/lib/content";
+import { LanguageToggle } from "./language-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchModal } from "./search-modal";
 import { EASE_APPLE } from "./motion";
-import { siteConfig } from "@/lib/site-config";
-import type { SearchDocument } from "@/lib/content";
-
-const NAV_ITEMS = [
-  { href: "/works", label: "作品" },
-  { href: "/posts", label: "文章" },
-] as const;
 
 export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocument[] }) {
   const pathname = usePathname();
+  const locale = useLocale() as Locale;
+  const t = useTranslations("nav");
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const isHome = pathname === "/";
+  const basePath = stripLocalePrefix(pathname || "/");
+  const isHome = basePath === "/";
+  const homeHref = getLocalizedPath(locale, "/");
+
+  const navItems = [
+    { baseHref: "/works", href: getLocalizedPath(locale, "/works"), label: t("works") },
+    { baseHref: "/posts", href: getLocalizedPath(locale, "/posts"), label: t("posts") },
+  ] as const;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -41,8 +52,8 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (baseHref: string) =>
+    basePath === baseHref || basePath.startsWith(`${baseHref}/`);
 
   const showChrome = !isHome || scrolled;
 
@@ -57,7 +68,7 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
       >
         <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-4 px-6 sm:px-8">
           <Link
-            href="/"
+            href={homeHref}
             className="inline-flex items-center gap-2.5 text-[15px] font-medium tracking-tight text-foreground transition-opacity hover:opacity-70"
           >
             {/* Brand mark adapted from qingkong-mark-49-graphite.svg */}
@@ -82,16 +93,16 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
                 className="fill-emerald-600 dark:fill-emerald-400"
               />
             </svg>
-            <span>{siteConfig.name}</span>
+            <span>{LOCALE_META[locale].brandName}</span>
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <nav aria-label="主导航" className="mr-2 flex items-center gap-3 sm:gap-5">
-              {NAV_ITEMS.map((item) => {
-                const active = isActive(item.href);
+            <nav aria-label={t("ariaLabel")} className="mr-2 flex items-center gap-3 sm:gap-5">
+              {navItems.map((item) => {
+                const active = isActive(item.baseHref);
                 return (
                   <Link
-                    key={item.href}
+                    key={item.baseHref}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={`relative py-1 text-[14px] transition-colors ${
@@ -116,13 +127,14 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="搜索"
-              title="搜索 (⌘K)"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
+              aria-label={t("searchLabel")}
+              title={t("searchTitle")}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
             >
               <Search className="h-4 w-4" />
             </button>
 
+            <LanguageToggle />
             <ThemeToggle />
           </div>
         </div>

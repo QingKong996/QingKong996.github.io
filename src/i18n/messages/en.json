@@ -1,0 +1,95 @@
+{
+  "nav": {
+    "ariaLabel": "Primary navigation",
+    "works": "Works",
+    "posts": "Writing",
+    "searchLabel": "Search",
+    "searchTitle": "Search (⌘K)",
+    "switchLanguageLabel": "Switch to Chinese",
+    "switchLanguageShort": "中"
+  },
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "home": {
+    "worksHeading": "Works",
+    "allWorks": "All works",
+    "learnMore": "Learn more",
+    "visit": "Visit",
+    "source": "Source",
+    "postsHeading": "Writing",
+    "allPosts": "All writing"
+  },
+  "posts": {
+    "title": "Writing",
+    "metaDescription": "Essays on AI, agent systems, and software engineering.",
+    "ogDescription": "Essays on software engineering, AI, and systems.",
+    "introPrefix": "Essays on software engineering, AI, and systems, licensed under",
+    "introSuffix": ".",
+    "searchPlaceholder": "Search writing...",
+    "searchAriaLabel": "Search writing",
+    "clearSearch": "Clear writing search",
+    "empty": "No matching posts found.",
+    "notFound": "Post Not Found",
+    "backLabel": "Writing",
+    "readingTime": "{minutes} min read",
+    "countMeta": "{count, plural, one {# post} other {# posts}}",
+    "licensePrefix": "Licensed under",
+    "licenseSuffix": "(Attribution-NonCommercial 4.0 International).",
+    "adjacentNav": "Post navigation",
+    "prev": "Previous",
+    "next": "Next",
+    "tocTitle": "Contents",
+    "tocAriaLabel": "Table of contents"
+  },
+  "works": {
+    "title": "Works",
+    "metaDescription": "Open-source tools, native apps, and engineering projects.",
+    "searchPlaceholder": "Search works or stack...",
+    "searchAriaLabel": "Search works",
+    "clearSearch": "Clear works search",
+    "empty": "No matching works found.",
+    "notFound": "Work Not Found",
+    "backLabel": "Works",
+    "countMeta": "{count, plural, one {# project} other {# projects}}",
+    "visit": "Visit",
+    "visitLive": "Visit site",
+    "source": "Source",
+    "viewSource": "View source",
+    "ogLabelPrefix": "Works"
+  },
+  "search": {
+    "dialogLabel": "Global search",
+    "placeholder": "Search writing or works...",
+    "clear": "Clear search",
+    "scopeAll": "All",
+    "scopePost": "Writing",
+    "scopeWork": "Works",
+    "resultCount": "{count, plural, one {# result} other {# results}}",
+    "empty": "No results matching \"{query}\"",
+    "typePost": "Writing",
+    "typeWork": "Work",
+    "hintNavigate": "↑↓ Navigate · Enter Open",
+    "hintClose": "Esc Close"
+  },
+  "footer": {
+    "navAriaLabel": "Links and feeds",
+    "copiedSuffix": "Copied",
+    "qqMail": "QQ Mail"
+  },
+  "code": {
+    "copyAriaLabel": "Copy code",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "rss": {
+    "title": "{brand} — Writing",
+    "description": "Essays on AI, agent systems, and software engineering."
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "description": "The page you requested does not exist or has moved.",
+    "backHome": "Back home"
+  }
+}

@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, FileText, Layers, X, CornerDownLeft } from "lucide-react";
+import { stripLocalePrefix, type Locale } from "@/i18n/config";
 import type { SearchDocument } from "@/lib/content";
 import { EASE_APPLE } from "./motion";
 
@@ -42,7 +44,7 @@ interface SearchModalProps {
 function searchLocalDocuments(
   documents: SearchDocument[],
   query: string,
-  scope: SearchScope
+  scope: SearchScope,
 ): SearchResultItem[] {
   const scoped =
     scope === "all" ? documents : documents.filter((doc) => doc.type === scope);
@@ -79,8 +81,15 @@ function searchLocalDocuments(
     .map(({ doc }) => doc);
 }
 
+function matchesLocaleUrl(cleanUrl: string, locale: Locale): boolean {
+  const isEnUrl = cleanUrl === "/en" || cleanUrl.startsWith("/en/");
+  return locale === "en" ? isEnUrl : !isEnUrl;
+}
+
 export function SearchModal({ open, onClose, documents }: SearchModalProps) {
   const router = useRouter();
+  const locale = useLocale() as Locale;
+  const t = useTranslations("search");
   const inputRef = useRef<HTMLInputElement>(null);
   const pagefindRef = useRef<PagefindModule | null | "unavailable">(null);
 
@@ -92,7 +101,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
 
   const localResults = useMemo(
     () => searchLocalDocuments(documents, query, scope),
-    [documents, query, scope]
+    [documents, query, scope],
   );
 
   const results = useMemo(() => {
@@ -125,7 +134,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
       try {
         if (!pagefindRef.current) {
           const dynamicImport = new Function("p", "return import(p)") as (
-            p: string
+            p: string,
           ) => Promise<PagefindModule>;
           const mod = await dynamicImport("/pagefind/pagefind.js");
           await mod.init?.();
@@ -133,28 +142,35 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
         }
 
         const res = await pagefindRef.current.search(query);
-        const topHits = await Promise.all(res.results.slice(0, 10).map((r) => r.data()));
+        const topHits = await Promise.all(res.results.slice(0, 12).map((r) => r.data()));
         if (cancelled) return;
 
-        const mapped: SearchResultItem[] = topHits.map((hit, idx) => {
-          const cleanUrl =
-            hit.url.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/";
-          const matchedDoc = documents.find((d) => d.url === cleanUrl);
-          const inferredType: "post" | "work" =
-            matchedDoc?.type ?? (cleanUrl.startsWith("/works") ? "work" : "post");
+        const mapped: SearchResultItem[] = topHits
+          .map((hit, idx) => {
+            const cleanUrl =
+              hit.url.replace(/\.html$/, "").replace(/\/index$/, "").replace(/\/$/, "") || "/";
+            if (!matchesLocaleUrl(cleanUrl, locale)) {
+              return null;
+            }
+            const matchedDoc = documents.find((d) => d.url === cleanUrl);
+            const basePath = stripLocalePrefix(cleanUrl);
+            const inferredType: "post" | "work" =
+              matchedDoc?.type ?? (basePath.startsWith("/works") ? "work" : "post");
 
-          return {
-            id: `pf-${idx}-${cleanUrl}`,
-            type: inferredType,
-            title: matchedDoc?.title ?? hit.meta?.title ?? cleanUrl,
-            description:
-              matchedDoc?.description ??
-              (hit.excerpt ? hit.excerpt.replace(/<[^>]+>/g, "") : ""),
-            url: cleanUrl,
-            tags: matchedDoc?.tags ?? [],
-            dateOrYear: matchedDoc?.dateOrYear ?? "",
-          };
-        });
+            return {
+              id: `pf-${idx}-${cleanUrl}`,
+              type: inferredType,
+              title: matchedDoc?.title ?? hit.meta?.title ?? cleanUrl,
+              description:
+                matchedDoc?.description ??
+                (hit.excerpt ? hit.excerpt.replace(/<[^>]+>/g, "") : ""),
+              url: cleanUrl,
+              tags: matchedDoc?.tags ?? [],
+              dateOrYear: matchedDoc?.dateOrYear ?? "",
+            };
+          })
+          .filter((item): item is SearchResultItem => item !== null)
+          .slice(0, 10);
 
         setPagefindResults(mapped);
       } catch {
@@ -166,7 +182,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [open, query, documents]);
+  }, [open, query, documents, locale]);
 
   const navigateTo = (url: string) => {
     onClose();
@@ -191,7 +207,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
         setActiveIndex((prev) =>
           keyboardState.results.length
             ? (prev + 1) % keyboardState.results.length
-            : 0
+            : 0,
         );
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
@@ -199,7 +215,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
           keyboardState.results.length
             ? (prev - 1 + keyboardState.results.length) %
               keyboardState.results.length
-            : 0
+            : 0,
         );
       } else if (event.key === "Enter" && keyboardState.results[keyboardState.activeIndex]) {
         event.preventDefault();
@@ -223,7 +239,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
           className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
           role="dialog"
           aria-modal="true"
-          aria-label="全局检索"
+          aria-label={t("dialogLabel")}
         >
           <motion.div
             initial={{ opacity: 0 }}
@@ -251,14 +267,14 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                   setQuery(e.target.value);
                   setActiveIndex(0);
                 }}
-                placeholder="搜索文章或作品..."
+                placeholder={t("placeholder")}
                 className="w-full bg-transparent text-[15px] text-foreground placeholder:text-subtle focus:outline-none"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="清空搜索"
+                  aria-label={t("clear")}
                   className="rounded p-1 text-subtle transition-colors hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
@@ -276,9 +292,9 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
             <div className="flex items-center gap-5 border-b border-border/70 px-4 py-2.5">
               {(
                 [
-                  { id: "all", label: "全部" },
-                  { id: "post", label: "文章" },
-                  { id: "work", label: "作品" },
+                  { id: "all", label: t("scopeAll") },
+                  { id: "post", label: t("scopePost") },
+                  { id: "work", label: t("scopeWork") },
                 ] as const
               ).map((tab) => {
                 const active = scope === tab.id;
@@ -308,14 +324,14 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                 );
               })}
               <span className="ml-auto font-mono text-xs tabular-nums text-subtle">
-                {results.length} 条
+                {t("resultCount", { count: results.length })}
               </span>
             </div>
 
             <div className="max-h-[55vh] overflow-y-auto p-1.5">
               {results.length === 0 ? (
                 <div className="py-12 text-center text-sm text-muted">
-                  没有找到与「{query}」匹配的内容
+                  {t("empty", { query })}
                 </div>
               ) : (
                 <ul>
@@ -344,7 +360,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                                 {item.title}
                               </span>
                               <span className="shrink-0 text-xs text-subtle">
-                                {item.type === "post" ? "文章" : "作品"}
+                                {item.type === "post" ? t("typePost") : t("typeWork")}
                               </span>
                               {item.dateOrYear ? (
                                 <span className="ml-auto shrink-0 font-mono text-xs tabular-nums text-subtle">
@@ -368,8 +384,8 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
             </div>
 
             <div className="flex items-center justify-between border-t border-border/70 px-4 py-2.5 font-mono text-xs text-subtle">
-              <span>↑↓ 选择 · Enter 打开</span>
-              <span>Esc 关闭</span>
+              <span>{t("hintNavigate")}</span>
+              <span>{t("hintClose")}</span>
             </div>
           </motion.div>
         </div>

@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { LOCALE_META, type Locale } from "@/i18n/config";
 import { siteConfig } from "@/lib/site-config";
 
 export function SiteFooter() {
+  const locale = useLocale() as Locale;
+  const t = useTranslations("footer");
+  const meta = LOCALE_META[locale];
   const [copiedTitle, setCopiedTitle] = useState<string | null>(null);
 
   const handleCopy = async (title: string, text: string) => {
@@ -23,18 +28,20 @@ export function SiteFooter() {
     <footer className="border-t border-border/60">
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-5 px-6 py-16 text-[13px] text-subtle sm:flex-row sm:px-8 sm:py-24">
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
-          <span className="text-muted">{siteConfig.displayName}</span>
+          <span className="text-muted">{meta.brandName}</span>
           <span aria-hidden="true" className="text-border">
             ·
           </span>
-          <span>{siteConfig.location}</span>
+          <span>{meta.location}</span>
         </div>
 
         <nav
-          aria-label="联系与订阅"
+          aria-label={t("navAriaLabel")}
           className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-muted"
         >
           {siteConfig.linktree.map((item) => {
+            const label = item.title === "QQ 邮箱" ? t("qqMail") : item.title;
+
             if (item.copyText) {
               const isCopied = copiedTitle === item.title;
               return (
@@ -45,12 +52,13 @@ export function SiteFooter() {
                   onClick={() => handleCopy(item.title, item.copyText!)}
                   className="cursor-pointer transition-colors hover:text-foreground"
                 >
-                  {isCopied ? `${item.title} · 已复制` : item.title}
+                  {isCopied ? `${label} · ${t("copiedSuffix")}` : label}
                 </button>
               );
             }
 
-            const href = item.href ?? "#";
+            const href = item.icon === "rss" ? meta.rssPath : (item.href ?? "#");
+            const subtitle = item.icon === "rss" ? meta.rssPath : item.subtitle;
             const isInternal = href.startsWith("/");
 
             if (isInternal) {
@@ -58,10 +66,10 @@ export function SiteFooter() {
                 <Link
                   key={item.title}
                   href={href}
-                  title={item.subtitle}
+                  title={subtitle}
                   className="transition-colors hover:text-foreground"
                 >
-                  {item.title}
+                  {label}
                 </Link>
               );
             }
@@ -70,12 +78,12 @@ export function SiteFooter() {
               <a
                 key={item.title}
                 href={href}
-                title={item.subtitle}
+                title={subtitle}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
                 className="transition-colors hover:text-foreground"
               >
-                {item.title}
+                {label}
               </a>
             );
           })}

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { DEFAULT_LOCALE, getLocalizedPath, type Locale } from "../i18n/config";
 import { parseFrontmatter } from "./frontmatter";
 
 export type ContentFormat = "md" | "mdx";
@@ -63,8 +64,11 @@ export interface SearchDocument {
 }
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
-const POSTS_DIR = path.join(CONTENT_ROOT, "posts");
-const WORKS_DIR = path.join(CONTENT_ROOT, "works");
+
+function getCollectionDir(collection: "posts" | "works", locale: Locale): string {
+  const baseDir = path.join(CONTENT_ROOT, collection);
+  return locale === DEFAULT_LOCALE ? baseDir : path.join(baseDir, locale);
+}
 
 const VALID_ACCENTS = new Set<WorkAccent>([
   "emerald",
@@ -119,8 +123,8 @@ function readContentFiles(dir: string): { slug: string; format: ContentFormat; r
     });
 }
 
-export function getAllPosts(): PostEntry[] {
-  const files = readContentFiles(POSTS_DIR);
+export function getAllPosts(locale: Locale = DEFAULT_LOCALE): PostEntry[] {
+  const files = readContentFiles(getCollectionDir("posts", locale));
 
   return files
     .map(({ slug, format, raw }) => {
@@ -144,12 +148,15 @@ export function getAllPosts(): PostEntry[] {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function getPostBySlug(slug: string): PostEntry | undefined {
-  return getAllPosts().find((post) => post.slug === slug);
+export function getPostBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): PostEntry | undefined {
+  return getAllPosts(locale).find((post) => post.slug === slug);
 }
 
-export function getAllWorks(): WorkEntry[] {
-  const files = readContentFiles(WORKS_DIR);
+export function getAllWorks(locale: Locale = DEFAULT_LOCALE): WorkEntry[] {
+  const files = readContentFiles(getCollectionDir("works", locale));
 
   return files
     .map(({ slug, format, raw }) => {
@@ -167,8 +174,8 @@ export function getAllWorks(): WorkEntry[] {
         summary: String(data.summary ?? data.description ?? plainText.slice(0, 140)),
         year,
         date,
-        category: String(data.category ?? "Web 应用"),
-        status: String(data.status ?? "开源项目"),
+        category: String(data.category ?? (locale === "en" ? "Web App" : "Web 应用")),
+        status: String(data.status ?? (locale === "en" ? "Open Source" : "开源项目")),
         techStack: toStringArray(data.techStack ?? data.tags),
         accent: VALID_ACCENTS.has(rawAccent) ? rawAccent : "emerald",
         repoUrl: data.repoUrl ? String(data.repoUrl) : undefined,
@@ -186,36 +193,41 @@ export function getAllWorks(): WorkEntry[] {
     });
 }
 
-export function getWorkBySlug(slug: string): WorkEntry | undefined {
-  return getAllWorks().find((work) => work.slug === slug);
+export function getWorkBySlug(
+  slug: string,
+  locale: Locale = DEFAULT_LOCALE,
+): WorkEntry | undefined {
+  return getAllWorks(locale).find((work) => work.slug === slug);
 }
 
-export function getAllWorkCategories(): string[] {
+export function getAllWorkCategories(locale: Locale = DEFAULT_LOCALE): string[] {
   const categories = new Set<string>();
-  for (const work of getAllWorks()) {
+  for (const work of getAllWorks(locale)) {
     categories.add(work.category);
   }
   return Array.from(categories);
 }
 
-export function getSearchDocuments(): SearchDocument[] {
-  const postDocs: SearchDocument[] = getAllPosts().map((post) => ({
-    id: `post:${post.slug}`,
+export function getSearchDocuments(
+  locale: Locale = DEFAULT_LOCALE,
+): SearchDocument[] {
+  const postDocs: SearchDocument[] = getAllPosts(locale).map((post) => ({
+    id: `${locale}:post:${post.slug}`,
     type: "post",
     title: post.title,
     description: post.description,
-    url: `/posts/${post.slug}`,
+    url: getLocalizedPath(locale, `/posts/${post.slug}`),
     tags: [],
     dateOrYear: post.date,
     excerpt: post.plainText.slice(0, 400),
   }));
 
-  const workDocs: SearchDocument[] = getAllWorks().map((work) => ({
-    id: `work:${work.slug}`,
+  const workDocs: SearchDocument[] = getAllWorks(locale).map((work) => ({
+    id: `${locale}:work:${work.slug}`,
     type: "work",
     title: work.title,
     description: work.summary,
-    url: `/works/${work.slug}`,
+    url: getLocalizedPath(locale, `/works/${work.slug}`),
     tags: work.techStack,
     dateOrYear: work.year,
     category: work.category,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, type ComponentPropsWithoutRef } from "react";
+import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 
 export function CodeBlock({
@@ -8,6 +9,7 @@ export function CodeBlock({
   className,
   ...props
 }: ComponentPropsWithoutRef<"pre">) {
+  const t = useTranslations("code");
   const preRef = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -28,18 +30,18 @@ export function CodeBlock({
       <button
         type="button"
         onClick={handleCopy}
-        aria-label="复制代码"
-        className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded border border-border bg-background/90 px-2.5 py-1 text-xs text-muted opacity-0 transition hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+        aria-label={t("copyAriaLabel")}
+        className="absolute right-3 top-3 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-background/90 px-2.5 py-1 text-xs text-muted opacity-0 transition hover:text-foreground focus:opacity-100 group-hover:opacity-100"
       >
         {copied ? (
           <>
             <Check className="h-3.5 w-3.5" />
-            <span>已复制</span>
+            <span>{t("copied")}</span>
           </>
         ) : (
           <>
             <Copy className="h-3.5 w-3.5" />
-            <span>复制</span>
+            <span>{t("copy")}</span>
           </>
         )}
       </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AnimatePresence } from "motion/react";
 import { Search, X } from "lucide-react";
 import type { PostMeta } from "@/lib/content";
@@ -11,6 +12,7 @@ interface PostsExplorerProps {
 }
 
 export function PostsExplorer({ posts }: PostsExplorerProps) {
+  const t = useTranslations("posts");
   const [query, setQuery] = useState("");
 
   const filteredPosts = useMemo(() => {
@@ -19,7 +21,7 @@ export function PostsExplorer({ posts }: PostsExplorerProps) {
     return posts.filter(
       (post) =>
         post.title.toLowerCase().includes(q) ||
-        post.description.toLowerCase().includes(q)
+        post.description.toLowerCase().includes(q),
     );
   }, [posts, query]);
 
@@ -31,15 +33,15 @@ export function PostsExplorer({ posts }: PostsExplorerProps) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="搜索文章..."
-          aria-label="检索文章"
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchAriaLabel")}
           className="w-full bg-transparent text-base text-foreground placeholder:text-subtle focus:outline-none"
         />
         {query ? (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="清空文章搜索"
+            aria-label={t("clearSearch")}
             className="rounded p-1 text-subtle transition-colors hover:text-foreground"
           >
             <X className="h-4 w-4" />
@@ -54,7 +56,7 @@ export function PostsExplorer({ posts }: PostsExplorerProps) {
 
       {filteredPosts.length === 0 ? (
         <div className="py-20 text-center text-base text-muted">
-          没有符合条件的文章。
+          {t("empty")}
         </div>
       ) : (
         <div className="mt-2 divide-y divide-border">

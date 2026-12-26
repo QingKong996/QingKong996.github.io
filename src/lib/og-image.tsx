@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DEFAULT_LOCALE, LOCALE_META, type Locale } from "@/i18n/config";
 import { siteConfig } from "@/lib/site-config";
 
 export const OG_SANS_FONT = '"Noto Sans SC", sans-serif';
@@ -13,7 +14,7 @@ export const openGraphImage = {
   url: "/og.png",
   ...openGraphImageSize,
   type: "image/png",
-  alt: "青空 · QingKong — 探索 AI 前沿 · 不断求索",
+  alt: `${LOCALE_META.zh.brandName} — ${LOCALE_META.zh.role}`,
 } as const;
 
 export function createSocialImage(url: string, alt: string) {
@@ -147,7 +148,15 @@ export function OgBrandMark({ size = 24 }: { size?: number }) {
   );
 }
 
-export function OgFooter({ showName = true }: { showName?: boolean }) {
+export function OgFooter({
+  showName = true,
+  locale = DEFAULT_LOCALE,
+}: {
+  showName?: boolean;
+  locale?: Locale;
+}) {
+  const brandName = LOCALE_META[locale].brandName;
+
   return (
     <div
       style={{
@@ -169,7 +178,7 @@ export function OgFooter({ showName = true }: { showName?: boolean }) {
               letterSpacing: "-0.01em",
             }}
           >
-            青空
+            {brandName}
           </span>
         ) : null}
       </div>
@@ -207,7 +216,9 @@ export function OgCanvas({ children }: { children: ReactNode }) {
   );
 }
 
-export function createHomeOgImage() {
+export function createHomeOgImage(locale: Locale = DEFAULT_LOCALE) {
+  const meta = LOCALE_META[locale];
+
   return (
     <OgCanvas>
       <div
@@ -218,21 +229,21 @@ export function createHomeOgImage() {
           color: "#82827c",
         }}
       >
-        <span>{siteConfig.location}</span>
+        <span>{meta.location}</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", maxWidth: 960 }}>
         <div
           style={{
             display: "flex",
-            fontSize: 68,
+            fontSize: 72,
             fontWeight: 700,
             letterSpacing: "-0.04em",
             lineHeight: 1.12,
             color: "#171717",
           }}
         >
-          {siteConfig.displayName}
+          {meta.brandName}
         </div>
 
         <div
@@ -244,22 +255,18 @@ export function createHomeOgImage() {
             lineHeight: 1.5,
           }}
         >
-          {siteConfig.role}
+          {meta.role}
         </div>
       </div>
 
-      <OgFooter showName={false} />
+      <OgFooter showName={false} locale={locale} />
     </OgCanvas>
   );
 }
 
-export function getHomeOgText() {
-  return [
-    siteConfig.location,
-    siteConfig.displayName,
-    siteConfig.role,
-    siteConfig.domain,
-  ].join(" ");
+export function getHomeOgText(locale: Locale = DEFAULT_LOCALE) {
+  const meta = LOCALE_META[locale];
+  return [meta.location, meta.brandName, meta.role, siteConfig.domain].join(" ");
 }
 
 export interface SectionOgProps {
@@ -267,6 +274,7 @@ export interface SectionOgProps {
   meta: string;
   title: string;
   description: string;
+  locale?: Locale;
 }
 
 export function createSectionOgImage({
@@ -274,6 +282,7 @@ export function createSectionOgImage({
   meta,
   title,
   description,
+  locale = DEFAULT_LOCALE,
 }: SectionOgProps) {
   const descriptionLines = wrapOgText(description, 34, 2);
 
@@ -324,7 +333,7 @@ export function createSectionOgImage({
         </div>
       </div>
 
-      <OgFooter />
+      <OgFooter locale={locale} />
     </OgCanvas>
   );
 }
@@ -334,13 +343,14 @@ export function getSectionOgText({
   meta,
   title,
   description,
+  locale = DEFAULT_LOCALE,
 }: SectionOgProps) {
   return [
     label,
     meta,
     title,
     description,
-    "青空",
+    LOCALE_META[locale].brandName,
     siteConfig.domain,
     "…",
   ].join(" ");
