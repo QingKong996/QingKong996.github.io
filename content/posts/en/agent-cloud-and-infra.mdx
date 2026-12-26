@@ -1,0 +1,61 @@
+---
+title: "Cloud Agents, Multi-Agent Systems, and New Demands on Infra and Harness"
+description: "Why agents must move to the cloud—performance, portability, mobile-first reality, and on-demand scaling—why multi-agent concurrency emerges, and how Infra and Harness evolve."
+date: "2026-12-26"
+draft: false
+featured: true
+---
+
+Agents are moving from local machines to the cloud, and their numbers will scale rapidly alongside that shift.
+
+## Why the Cloud Is Inevitable
+
+The move to the cloud is driven by hard practical constraints: **performance**, **portability**, and **on-demand scaling**.
+
+On performance, running long-horizon or heavy agent tasks locally saturates compute and memory, directly interfering with everyday work on the host machine. More importantly, local hardware is fixed and cannot scale on demand—the moment concurrency spikes, a personal computer has no way to absorb it.
+
+On portability and devices, people neither can nor should stay tethered to a desktop all day. In mainland China, this reality is even sharper: proficient desktop users are already a small minority, while mobile devices dominate daily computing. Any consumer-facing agent product, regardless of how lightweight it appears, must live in the cloud—you cannot run real agents locally on a phone.
+
+> **57th CNNIC Statistical Report on China's Internet Development** (as of Dec 2025, [CNNIC](https://www.cnnic.cn/)): 99.6% of Chinese internet users go online via mobile phones, compared with only 32.5% on desktop computers and 31.2% on laptops.
+>
+> **GitHub Octoverse 2026** (Oct 2026, [GitHub Blog](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/)): AI agent-initiated pull requests rose from ~17% in March 2026 to over 40% in September (~110M PRs in a single month). Developers recorded 17.9B pushes over the past 12 months (surpassing 2024 and 2025 combined) and 34.3B commits; new repositories with agent configuration files logged 8x as many commits on average.
+>
+> **Cloud Sandbox Infrastructure** ([E2B](https://e2b.dev), [Daytona Series B](https://www.daytona.io/dotfiles/daytona-raises-60m-series-b-to-build-the-agent-cloud)): E2B has surpassed 3B cumulative sandbox launches across 100,000+ teams with stateful pause, resume, and forking; Daytona grew revenue run rate 25x between January and September 2026 and raised a \$60M Series B at a \$1B valuation in October 2026, spinning up sandboxes in tens of milliseconds.
+
+## Drivers of Multi-Agent Concurrency
+
+Multi-agent systems are not complexity for its own sake. They stem from serial execution being too slow and single-stream token throughput (TPS) remaining far too low for complex work.
+
+Concurrency buys two things: **faster execution speed** and **higher entropy**—expanding multiple paths in parallel within shorter wall-clock time to explore a wider space of possibilities rather than betting on a single serial trajectory.
+
+> **Evidence from Scaling Agents at Anthropic** (Dec 2026, [Anthropic Institute](https://www.anthropic.com/institute/scaling-agents)): By October 2026, Anthropic's primary internal agent platform ran ~43,000 concurrent agents alongside ~5,300 employees (an >8:1 ratio). Agents working in teams of 10 or more rose from 1% in March to 72% in October. Across internal AI R&D and math benchmarks, a 100-agent team reached the same score roughly 10x faster than a 10-agent team while consuming only ~1.14x total output tokens.
+
+## Consumer vs. Work Scenarios
+
+In practice, personal life and professional work pull multi-agent design in opposite directions.
+
+**Personal and consumer entertainment scenarios** favor **high concurrency, short lifecycles, and heterogeneous tasks**. These interactions are latency-sensitive, and ordinary users have no reason to manage fleets of persistent background agents. Where multiple agents do apply, the goal is to fan out distinct sub-tasks within a tight interaction window and converge on an answer as fast as possible.
+
+**Work scenarios** center on **requirement alignment** and **acceptance verification**, with far lower sensitivity to instant response times. Their natural shape is not bursts of ephemeral concurrency, but either **a small number of long-lived agents** or **a coordinated cluster working toward a shared goal**.
+
+> **OpenAI × Harvard Consumer Usage Study** ([How people are using ChatGPT](https://openai.com/index/how-people-are-using-chatgpt/)): Over 70% of consumer ChatGPT conversations are non-work. Practical guidance, writing, and information seeking together account for nearly 80%, while coding represents a tiny share; by intent, nearly half (~49%) are simply "Asking" for advice or information rather than delegating long workflows.
+
+## A New Paradigm for Infra
+
+As agents move to the cloud and scale concurrently, underlying infrastructure absorbs hard-won lessons from traditional systems—isolation, scheduling, fault tolerance—while giving rise to entirely new abstractions.
+
+What many now call "Kubernetes for the agent era" points directly at this emerging layer: turning sandboxes, durable session state, credential boundaries, and asynchronous task scheduling into standard primitives for long-lived, stateful agents that pause, resume, and fork continuously.
+
+> **Anthropic Managed Agents Architecture** (Apr 2026, [Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents)): Decouples production agents into three independent layers—a stateless control loop (Harness), a durable append-only event log (Session), and isolated execution environments (Sandbox)—keeping sensitive credentials outside the sandbox to prevent prompt-injection exfiltration.
+>
+> **GitHub Actions Throughput** (Oct 2026, [GitHub Octoverse 2026](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/)): Exceeded 45B job executions over the year (~1,440 jobs/sec, more than 3x prior volume), illustrating how amplified upstream generation directly stresses downstream verification and runtime infrastructure.
+
+## The Interaction Paradigm of Harnesses
+
+Above the infrastructure layer, the real frontier for harnesses is **interaction**, not execution itself.
+
+Across implementations today, execution loops are already largely sufficient, and the perceived gap in raw execution quality is modest. Continuing to layer workarounds onto the execution loop yields diminishing returns; redesigning how humans initiate tasks, track background progress, and step in cleanly matters far more.
+
+> **LangChain Production Survey** ([State of Agent Engineering](https://www.langchain.com/state-of-agent-engineering)): Over 57% of surveyed organizations run agents in production and ~89% have deployed observability tracing, yet quality and reliability remain the #1 production barrier (32%), with ~70% adopting LLM-as-a-judge to close evaluation gaps.
+>
+> **Stale Harness Assumptions** (Apr 2026, [Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents)): Anthropic notes that harness workarounds hardcoded against older model quirks—such as context anxiety—quickly turn into dead weight once stronger model generations arrive.

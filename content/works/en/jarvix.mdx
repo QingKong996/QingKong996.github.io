@@ -1,0 +1,42 @@
+---
+title: "Jarvix"
+summary: "A Rust-based AI agent and coding workflow runtime featuring a terminal TUI, a cross-platform native desktop GUI built with NSH, a JSON-RPC transport layer, and a TypeScript SDK."
+year: "2026"
+category: "AI Agent / CLI & GUI"
+status: "In Progress"
+accent: "emerald"
+featured: true
+order: 1
+repoUrl: "https://github.com/QingKong996/jarvix"
+techStack:
+  - Rust
+  - Tokio
+  - Ratatui
+  - NSH
+  - SQLite
+  - JSON-RPC
+  - TypeScript
+---
+
+<Callout type="info" title="Current Status">
+  Actively iterating (v0.1.1) as a multi-crate Rust workspace covering the core runtime, terminal TUI, cross-platform native desktop workbench built with NSH, JSON-RPC transport, and TypeScript SDK.
+</Callout>
+
+## Overview
+
+Jarvix is an AI agent and coding workflow runtime written in Rust (2024 Edition), providing both a terminal TUI and a native desktop workbench powered by NSH. Its architecture and interaction design draw inspiration from Codex, DeepSeek Harness, Magpie, OpenCode, and Pi.
+
+Beyond the main conversation loop, it supports session forking (`/fork`), cache-reusing side chats (`/btw`), subagent collaboration, multi-role model routing (main / utility / subagent), persistent goal mode with independent review, project and workspace management, and a JSON-RPC protocol with a TypeScript SDK for external clients.
+
+## Workspace Layout
+
+| Module | Responsibility & Implementation |
+| --- | --- |
+| `crates/jarvix-core` | Core agent state machine, turn scheduling, context compaction, subagent collaboration, goal mode, and retry logic |
+| `crates/jarvix-adapter` | Multi-provider model adaptation and routing built on `genai` |
+| `crates/jarvix-session` | Session timeline, branching, and persistence data structures |
+| `crates/jarvix-runtime` | Runtime built on `rusqlite` and `portable-pty` for session storage, checkpoint rewind, project/workspace management, Skills, shell/patch tools, and image viewing |
+| `crates/jarvix-transport` | JSON-RPC transport layer generating protocol schemas and TypeScript types via `ts-rs` and `schemars` |
+| `crates/jarvix-cli` | Terminal TUI powered by `ratatui`, `termina`, and `tachyonfx`, with Markdown rendering, `@` file mentions, and interactive prompts |
+| `crates/jarvix-gui` | Cross-platform native desktop workbench (Windows / macOS / Linux) built with NSH (`nsh-core` / `nsh-ui`), connected over `jarvix-transport` with conversation view, subagent panels, provider/model settings, Markdown rendering, and clipboard image paste |
+| `sdk` (`@jarvix/sdk`) | Node.js / TypeScript RPC client with stdio transport, timeouts, abort signals, and backpressure control |
