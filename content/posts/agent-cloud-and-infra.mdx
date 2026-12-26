@@ -1,0 +1,61 @@
+---
+title: "Agent 上云、多 Agent，以及 Infra 与 Harness"
+description: "从性能、便携与按需扩容看 Agent 上云，从速度、熵与场景差异看多 Agent，以及由此带来的 Infra 与 Harness 新需求。"
+date: "2026-12-26"
+draft: false
+featured: true
+---
+
+Agent 正在从本机走向云端，数量也会随之迅速放大。
+
+## 上云的必然性
+
+Agent 走向云端，背后是几项绕不开的现实约束：**性能**、**便携**与**按需扩容**。
+
+在性能层面，长程或重型任务的本地运行会持续挤占算力与内存，直接干扰主机上的常规工作；更重要的是，本地设备硬件固定，无法快速扩容，做不到按需 scale——一旦并发需求瞬间放大，本机根本无从承接。
+
+在便携与终端层面，人既不可能始终守在电脑前，也不应当被绑定在单一桌面设备上。放到中国大陆市场来看，这一约束更为彻底：日常会熟练使用电脑的人群本就属于少数，移动终端才是绝对主流。因此只要是面向普通消费者的 2C Agent 产品，无论形态轻重，都必然要上云——不可能指望在手机本地运行 Agent。
+
+> **CNNIC 第 57 次《中国互联网络发展状况统计报告》**（截至 2025-12，[CNNIC](https://www.cnnic.cn/)）：中国网民使用手机上网的比例达 99.6%，而台式电脑与笔记本电脑的使用比例分别仅为 32.5% 与 31.2%。
+>
+> **GitHub Octoverse 2026**（2026-10，[GitHub Blog](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/)）：AI Agent 发起的 PR 占比从 2026 年 3 月的约 17% 升至 9 月的 40% 以上（单月约 1.1 亿个）；过去 12 个月累计 push 达 179 亿次（超过 2024 与 2025 两年之和），commit 达 343 亿次；带 Agent 配置文件的新仓库平均 commit 数是未配置新仓库的 8 倍。
+>
+> **云端沙箱底座**（[E2B](https://e2b.dev)、[Daytona B 轮公告](https://www.daytona.io/dotfiles/daytona-raises-60m-series-b-to-build-the-agent-cloud)）：E2B 累计启动云端沙箱超过 30 亿次，覆盖 10 万以上团队，支持保状态暂停、恢复与分叉；Daytona 在 2026 年 1 月至 9 月营收年化增长 25 倍，2026 年 10 月以 10 亿美元估值完成 6,000 万美元 B 轮融资，可将沙箱配置压至几十毫秒级。
+
+## 多 Agent 的动因
+
+多 Agent 并不是为了把架构做复杂，根源在于当前串行执行过慢，单路输出的吞吐速率（TPS）亦不足以支撑复杂任务。
+
+引入并发本质上是在换取两样东西：**更快的执行速度**，以及**更高的熵**——在更短的时间内并行展开多条路径，获得更充分的可能性延展，而不必把筹码押在单一串行轨迹上。
+
+> **Anthropic 内部扩展报告**（2026-12，[Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents)）：截至 2026 年 10 月，其内部主平台上同时运行的并发 Agent 约 43,000 个，对应全公司约 5,300 名员工（人机比超过 8:1）；在 10 个及以上协作组内运行的 Agent 占比从 3 月的 1% 升至 10 月的 72%。在内部 AI 研发与数学基准中，100 个 Agent 的协作组达到同等得分的速度约为 10 个 Agent 组的 10 倍，而总输出 token 仅增加约 1.14 倍。
+
+## 生活类与工作类的区别
+
+落到具体场景中，个人生活与工作两类需求会分化出截然不同的多 Agent 形态。
+
+**个人生活与消费娱乐类**，更趋向于**高并发、短生命周期、异构任务**。这类场景对延迟高度敏感，普通人也并不需要手动维护一堆长驻后台的 Agent；如果其中需要多 Agent，核心目标是在极其有限的交互窗口内并行展开不同的子任务，尽可能迅速地收敛出有效反馈。
+
+**工作类场景**则更聚焦于**需求对齐**与**结果验收**，对即时响应的时间敏感度明显低于消费与生活场景。其典型形态并非大量短命并发，而是**长生命周期的少量 Agent**，或是**围绕同一目标协同推进的任务集群**。
+
+> **OpenAI × 哈佛消费端研究**（[How people are using ChatGPT](https://openai.com/index/how-people-are-using-chatgpt/)）：消费端对话中超过 70% 为非工作场景；实用建议、日常写作与信息查询三类合计占近 80%，编程相关仅占极小比例；按意图划分，近一半（约 49%）属于「询问 / 辅助判断」（Asking），而非长流程委托执行。
+
+## Infra 的新范式
+
+云端化与并发规模上升之后，底层 Infra 会在吸收传统基础设施隔离、调度与容错教训的同时，直接催生出全新的抽象与范式。
+
+当下反复被提及的「Agent 时代的 Kubernetes」，指向的正是这套新底座——面向长周期、带状态、频繁暂停与分叉的 Agent，将沙箱、持久化会话状态、凭证边界与异步任务调度沉淀为标准基础设施原语。
+
+> **Anthropic Managed Agents 架构披露**（2026-04，[Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents)）：将 Agent 系统拆分为无状态控制循环（Harness）、持久追加事件日志（Session）与隔离执行环境（Sandbox）三层，敏感凭证留在沙箱之外，避免提示词注入外泄密钥。
+>
+> **GitHub Actions 吞吐量**（2026-10，[GitHub Octoverse 2026](https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/)）：年度任务执行量超过 450 亿次（约每秒 1,440 次），同比翻三倍以上，上游代码产出放量正直接传导至下游验证与运行底座。
+
+## Harness 的交互范式
+
+相比底层 Infra，上层 Harness 真正值得探索的方向应当是**交互范式**，而非执行机制本身。
+
+目前各家实现在任务执行能力上已基本够用，实际使用中的体感差距并不显著；把针对旧模型弱点的补丁层层叠进执行循环，边际收益越来越低。相比之下，人如何发起任务、如何理解后台进度、如何在关键节点顺滑介入——也就是交互体验本身——要重要得多。
+
+> **LangChain 生产调研**（[State of Agent Engineering](https://www.langchain.com/state-of-agent-engineering)）：超过 57% 的受访组织已将 Agent 投入生产，近 89% 部署了可观测性（tracing），但「质量与可靠性」仍是首要生产障碍（32%），约 70% 的团队引入 LLM-as-a-judge 辅助评估。
+>
+> **Harness 过时效应**（2026-04，[Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents)）：Anthropic 指出，面向旧模型局限（如上下文焦虑）硬编码的 Harness 约束逻辑，在模型代际升级后往往会迅速沦为冗余负担。
