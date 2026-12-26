@@ -1,8 +1,8 @@
 ---
 title: "Jarvix"
-summary: "基于 Rust 构建的终端 AI Agent 与编码工作流运行时，包含 TUI 交互界面、JSON-RPC 协议层与 TypeScript SDK。"
+summary: "基于 Rust 构建的 AI Agent 与编码工作流运行时，包含终端 TUI、基于 NSH 的跨平台原生桌面 GUI、JSON-RPC 协议层与 TypeScript SDK。"
 year: "2026"
-category: "AI Agent / CLI"
+category: "AI Agent / CLI & GUI"
 status: "推进中"
 accent: "emerald"
 featured: true
@@ -12,18 +12,19 @@ techStack:
   - Rust
   - Tokio
   - Ratatui
+  - NSH
   - SQLite
   - JSON-RPC
   - TypeScript
 ---
 
 <Callout type="info" title="当前进度">
-  该项目目前处于持续迭代阶段（v0.1.1），已由早期桌面原型重构为 Rust 多 Crate 工作区，核心运行时、TUI 交互与 SDK 仍在持续完善。
+  该项目目前处于持续迭代阶段（v0.1.1），采用 Rust 多 Crate 工作区架构，核心运行时、终端 TUI、基于 NSH 的跨平台原生桌面工作台与 TypeScript SDK 仍在持续完善。
 </Callout>
 
 ## 项目简介
 
-Jarvix 是一个面向编码与智能体工作流的终端 AI Agent 系统，采用 Rust（2024 Edition）构建，在架构与交互设计上参考了 Codex、DeepSeek Harness、Magpie、OpenCode 与 Pi。
+Jarvix 是一个面向编码与智能体工作流的 AI Agent 系统，采用 Rust（2024 Edition）构建，同时提供终端 TUI 与基于 NSH 的原生桌面端界面，在架构与交互设计上参考了 Codex、DeepSeek Harness、Magpie、OpenCode 与 Pi。
 
 除主对话循环外，项目还支持会话分支（`/fork`）、复用上下文缓存的侧边对话（`/btw`）、子代理协作、多角色模型路由（主模型 / 辅助模型 / 子代理）、持久化目标模式与独立审校、工作区与项目管理，以及面向外部客户端的 JSON-RPC 与 TypeScript SDK。
 
@@ -37,4 +38,5 @@ Jarvix 是一个面向编码与智能体工作流的终端 AI Agent 系统，采
 | `crates/jarvix-runtime` | 基于 `rusqlite` 与 `portable-pty` 的运行时层，覆盖会话存储、检查点回退、项目与工作区管理、Skills、Shell / Patch 与图像查看 |
 | `crates/jarvix-transport` | JSON-RPC 传输层，通过 `ts-rs` 与 `schemars` 自动生成协议 Schema 与 TypeScript 类型 |
 | `crates/jarvix-cli` | 基于 `ratatui`、`termina` 与 `tachyonfx` 的终端 TUI，支持 Markdown 渲染、`@` 文件引用与交互式问答 |
+| `crates/jarvix-gui` | 基于 NSH（`nsh-core` / `nsh-ui`）构建的跨平台原生桌面工作台（Windows / macOS / Linux），经由 `jarvix-transport` 接入对话流、子代理面板、模型与提供商配置、Markdown 渲染与图像剪贴板 |
 | `sdk` (`@jarvix/sdk`) | 面向 Node.js / TypeScript 的 RPC 客户端，支持 stdio 通信、超时控制、中断信号与背压处理 |
