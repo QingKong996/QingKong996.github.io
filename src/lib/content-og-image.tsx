@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, LOCALE_META, type Locale } from "@/i18n/config";
+import { getTranslator } from "@/i18n/translator";
 import type { PostEntry, WorkEntry } from "@/lib/content";
 import {
   measureVisualWidth,
@@ -16,10 +18,15 @@ function getTitleLayout(title: string) {
   return { fontSize: 64, maxUnits: 14, maxLines: 2 };
 }
 
-export function createPostOgImage(post: PostEntry) {
+export function createPostOgImage(
+  post: PostEntry,
+  locale: Locale = DEFAULT_LOCALE,
+) {
+  const t = getTranslator(locale, "posts");
   const titleLayout = getTitleLayout(post.title);
   const titleLines = wrapOgText(post.title, titleLayout.maxUnits, titleLayout.maxLines);
   const descriptionLines = wrapOgText(post.description, 36, 3);
+  const readingTime = t("readingTime", { minutes: post.readingTimeMinutes });
 
   return (
     <OgCanvas>
@@ -32,7 +39,7 @@ export function createPostOgImage(post: PostEntry) {
           color: "#9e9e98",
         }}
       >
-        <span>文章</span>
+        <span>{t("title")}</span>
         <div
           style={{
             display: "flex",
@@ -44,7 +51,7 @@ export function createPostOgImage(post: PostEntry) {
         >
           <span>{post.date}</span>
           <span>·</span>
-          <span>约 {post.readingTimeMinutes} 分钟</span>
+          <span>{readingTime}</span>
         </div>
       </div>
 
@@ -85,12 +92,16 @@ export function createPostOgImage(post: PostEntry) {
         </div>
       </div>
 
-      <OgFooter />
+      <OgFooter locale={locale} />
     </OgCanvas>
   );
 }
 
-export function createWorkOgImage(work: WorkEntry) {
+export function createWorkOgImage(
+  work: WorkEntry,
+  locale: Locale = DEFAULT_LOCALE,
+) {
+  const t = getTranslator(locale, "works");
   const titleLayout = getTitleLayout(work.title);
   const titleLines = wrapOgText(work.title, titleLayout.maxUnits, 2);
   const summaryLines = wrapOgText(work.summary, 36, 3);
@@ -107,7 +118,7 @@ export function createWorkOgImage(work: WorkEntry) {
           color: "#9e9e98",
         }}
       >
-        <span>{`作品 · ${work.category}`}</span>
+        <span>{`${t("ogLabelPrefix")} · ${work.category}`}</span>
         <span style={{ fontFamily: OG_MONO_FONT, fontSize: 17 }}>
           {`${work.status} · ${work.year}`}
         </span>
@@ -164,34 +175,42 @@ export function createWorkOgImage(work: WorkEntry) {
         ) : null}
       </div>
 
-      <OgFooter />
+      <OgFooter locale={locale} />
     </OgCanvas>
   );
 }
 
-export function getPostOgText(post: PostEntry) {
+export function getPostOgText(
+  post: PostEntry,
+  locale: Locale = DEFAULT_LOCALE,
+) {
+  const t = getTranslator(locale, "posts");
   return [
-    "文章",
+    t("title"),
     post.title,
     post.description,
     post.date,
-    `约 ${post.readingTimeMinutes} 分钟`,
-    "青空",
+    t("readingTime", { minutes: post.readingTimeMinutes }),
+    LOCALE_META[locale].brandName,
     siteConfig.domain,
     "· …",
   ].join(" ");
 }
 
-export function getWorkOgText(work: WorkEntry) {
+export function getWorkOgText(
+  work: WorkEntry,
+  locale: Locale = DEFAULT_LOCALE,
+) {
+  const t = getTranslator(locale, "works");
   return [
-    "作品",
+    t("ogLabelPrefix"),
     work.title,
     work.summary,
     work.year,
     work.category,
     work.status,
     work.techStack.slice(0, 5).join(" "),
-    "青空",
+    LOCALE_META[locale].brandName,
     siteConfig.domain,
     "· …",
   ].join(" ");

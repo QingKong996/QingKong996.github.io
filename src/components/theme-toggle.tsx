@@ -1,21 +1,24 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./theme-provider";
 import { EASE_APPLE } from "./motion";
 
 export function ThemeToggle() {
+  const t = useTranslations("theme");
   const { theme, mounted, toggleTheme } = useTheme();
   const isDark = mounted && theme === "dark";
+  const label = isDark ? t("toLight") : t("toDark");
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "切换到亮色模式" : "切换到暗色模式"}
-      title={isDark ? "切换到亮色模式" : "切换到暗色模式"}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
+      aria-label={label}
+      title={label}
+      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
     >
       <AnimatePresence mode="wait" initial={false}>
         {isDark ? (

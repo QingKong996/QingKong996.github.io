@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import type { TocHeading } from "@/lib/mdx";
@@ -110,6 +111,7 @@ export function TocProvider({
 }
 
 export function SidebarToc({ headings }: { headings: TocHeading[] }) {
+  const t = useTranslations("posts");
   const { activeId, jumpTo } = useTocContext();
 
   if (headings.length === 0) return null;
@@ -120,9 +122,9 @@ export function SidebarToc({ headings }: { headings: TocHeading[] }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.65, delay: 0.16, ease: EASE_APPLE }}
     >
-      <p className="mb-3 text-[13px] font-medium text-subtle">目录</p>
+      <p className="mb-3 text-[13px] font-medium text-subtle">{t("tocTitle")}</p>
 
-      <nav aria-label="文章目录" className="relative border-l border-border">
+      <nav aria-label={t("tocAriaLabel")} className="relative border-l border-border">
         <ul className="space-y-1">
           {headings.map((heading) => {
             const isActive = heading.id === activeId;
@@ -166,6 +168,7 @@ export function SidebarToc({ headings }: { headings: TocHeading[] }) {
 }
 
 export function MobileToc({ headings }: { headings: TocHeading[] }) {
+  const t = useTranslations("posts");
   const { activeId, jumpTo } = useTocContext();
   const [open, setOpen] = useState(false);
 
@@ -181,7 +184,7 @@ export function MobileToc({ headings }: { headings: TocHeading[] }) {
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left text-sm"
       >
-        <span className="shrink-0 text-subtle">目录</span>
+        <span className="shrink-0 text-subtle">{t("tocTitle")}</span>
         <span className="truncate text-muted">{activeHeading?.text}</span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-subtle transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -197,7 +200,7 @@ export function MobileToc({ headings }: { headings: TocHeading[] }) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.28, ease: EASE_APPLE }}
-            aria-label="文章目录"
+            aria-label={t("tocAriaLabel")}
             className="overflow-hidden"
           >
             <ul className="mt-3 space-y-1.5 border-l border-border pl-3.5">

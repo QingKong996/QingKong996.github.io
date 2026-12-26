@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
+import { getLocalizedPath, type Locale } from "@/i18n/config";
 import type { WorkMeta } from "@/lib/content";
 import { EASE_APPLE } from "./motion";
 
 export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations("works");
+
   return (
     <motion.article
       layout="position"
@@ -23,7 +28,7 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-xl font-medium tracking-[-0.02em] text-foreground sm:text-2xl">
           <Link
-            href={`/works/${work.slug}`}
+            href={getLocalizedPath(locale, `/works/${work.slug}`)}
             className="transition-opacity hover:opacity-70"
           >
             {work.title}
@@ -47,7 +52,7 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
               rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
             >
-              访问
+              {t("visit")}
             </a>
           ) : null}
           {work.repoUrl ? (
@@ -57,7 +62,7 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
               rel="noopener noreferrer"
               className="transition-colors hover:text-foreground"
             >
-              源码
+              {t("source")}
             </a>
           ) : null}
         </div>

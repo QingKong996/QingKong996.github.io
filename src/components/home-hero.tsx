@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useLocale } from "next-intl";
 import {
   motion,
   useReducedMotion,
@@ -8,12 +9,14 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { siteConfig } from "@/lib/site-config";
+import { LOCALE_META, type Locale } from "@/i18n/config";
 import { EASE_APPLE, SCROLL_SPRING } from "./motion";
 
 export function HomeHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReduced = useReducedMotion();
+  const locale = useLocale() as Locale;
+  const meta = LOCALE_META[locale];
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -44,9 +47,7 @@ export function HomeHero() {
           transition={{ duration: 0.9, ease: EASE_APPLE }}
           className="text-5xl font-medium tracking-[-0.03em] text-foreground sm:text-6xl md:text-[72px] md:leading-[1.08]"
         >
-          <span>青空</span>
-          <span className="mx-3 font-light text-subtle/50 sm:mx-4">·</span>
-          <span>{siteConfig.name}</span>
+          {meta.brandName}
         </motion.h1>
 
         <motion.p
@@ -55,7 +56,7 @@ export function HomeHero() {
           transition={{ duration: 0.85, delay: 0.12, ease: EASE_APPLE }}
           className="mx-auto mt-5 max-w-xl text-lg font-normal leading-relaxed tracking-[-0.01em] text-muted sm:text-xl md:text-[22px]"
         >
-          {siteConfig.role}
+          {meta.role}
         </motion.p>
       </motion.div>
     </section>

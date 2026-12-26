@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale } from "next-intl";
 import { motion } from "motion/react";
+import { getLocalizedPath, type Locale } from "@/i18n/config";
 import type { PostMeta } from "@/lib/content";
 import { EASE_APPLE } from "./motion";
 
 export function PostListItem({ post, index = 0 }: { post: PostMeta; index?: number }) {
+  const locale = useLocale() as Locale;
+
   return (
     <motion.article
       layout="position"
@@ -20,7 +24,7 @@ export function PostListItem({ post, index = 0 }: { post: PostMeta; index?: numb
       }}
     >
       <Link
-        href={`/posts/${post.slug}`}
+        href={getLocalizedPath(locale, `/posts/${post.slug}`)}
         className="group block py-8 transition-opacity hover:opacity-80 sm:py-10"
       >
         <div className="flex items-baseline justify-between gap-6">

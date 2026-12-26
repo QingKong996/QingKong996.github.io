@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AnimatePresence } from "motion/react";
 import { Search, X } from "lucide-react";
 import type { WorkMeta } from "@/lib/content";
@@ -11,6 +12,7 @@ interface WorksExplorerProps {
 }
 
 export function WorksExplorer({ works }: WorksExplorerProps) {
+  const t = useTranslations("works");
   const [query, setQuery] = useState("");
 
   const filteredWorks = useMemo(() => {
@@ -21,7 +23,7 @@ export function WorksExplorer({ works }: WorksExplorerProps) {
         work.title.toLowerCase().includes(q) ||
         work.summary.toLowerCase().includes(q) ||
         work.category.toLowerCase().includes(q) ||
-        work.techStack.some((t) => t.toLowerCase().includes(q))
+        work.techStack.some((tech) => tech.toLowerCase().includes(q)),
     );
   }, [works, query]);
 
@@ -33,15 +35,15 @@ export function WorksExplorer({ works }: WorksExplorerProps) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="搜索作品或技术栈..."
-          aria-label="检索作品"
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchAriaLabel")}
           className="w-full bg-transparent text-base text-foreground placeholder:text-subtle focus:outline-none"
         />
         {query ? (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="清空作品搜索"
+            aria-label={t("clearSearch")}
             className="rounded p-1 text-subtle transition-colors hover:text-foreground"
           >
             <X className="h-4 w-4" />
@@ -56,7 +58,7 @@ export function WorksExplorer({ works }: WorksExplorerProps) {
 
       {filteredWorks.length === 0 ? (
         <div className="py-20 text-center text-base text-muted">
-          没有符合条件的作品。
+          {t("empty")}
         </div>
       ) : (
         <div className="mt-2 divide-y divide-border">
