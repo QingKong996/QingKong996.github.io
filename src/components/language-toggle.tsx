@@ -34,7 +34,7 @@ export function LanguageToggle() {
       onClick={handleSwitch}
       aria-label={t("switchLanguageLabel")}
       title={t("switchLanguageLabel")}
-      className="inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 text-[13px] font-medium tracking-tight text-muted transition-colors hover:bg-surface hover:text-foreground"
+      className="inline-flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-md px-1.5 text-[13px] font-medium tracking-tight text-muted transition-colors hover:bg-surface hover:text-foreground sm:h-8 sm:min-w-8"
     >
       {t("switchLanguageShort")}
     </button>

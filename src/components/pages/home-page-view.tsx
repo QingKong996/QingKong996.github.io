@@ -15,7 +15,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
     <div>
       <HomeHero />
 
-      <section className="mx-auto max-w-5xl px-6 pt-36 pb-44 sm:px-8 sm:pt-52 sm:pb-64">
+      <section className="mx-auto max-w-5xl px-6 pt-24 pb-28 sm:px-8 sm:pt-52 sm:pb-64">
         <ScrollRise distance={24} scaleFrom={0.99} className="text-center">
           <h2 className="font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-[40px]">
             {t("worksHeading")}
@@ -32,8 +32,8 @@ export function HomePageView({ locale }: { locale: Locale }) {
         <div
           className={
             recentWorks.length === 1
-              ? "mx-auto mt-20 max-w-2xl text-center sm:mt-24"
-              : "mx-auto mt-20 grid max-w-4xl grid-cols-1 gap-x-16 gap-y-16 sm:mt-24 md:grid-cols-2"
+              ? "mx-auto mt-14 max-w-2xl text-center sm:mt-24"
+              : "mx-auto mt-14 grid max-w-4xl grid-cols-1 gap-x-16 gap-y-14 sm:mt-24 sm:gap-y-16 md:grid-cols-2"
           }
         >
           {recentWorks.map((work) => {
@@ -97,7 +97,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 pt-44 pb-48 sm:px-8 sm:pt-64 sm:pb-72">
+      <section className="mx-auto max-w-5xl px-6 pt-28 pb-32 sm:px-8 sm:pt-64 sm:pb-72">
         <ScrollRise distance={24} scaleFrom={0.99} className="text-center">
           <h2 className="font-serif text-3xl font-semibold tracking-[-0.02em] text-foreground sm:text-[40px]">
             {t("postsHeading")}
@@ -114,28 +114,28 @@ export function HomePageView({ locale }: { locale: Locale }) {
         <ScrollRise
           distance={32}
           scaleFrom={0.985}
-          className="mx-auto mt-20 max-w-2xl sm:mt-24"
+          className="mx-auto mt-14 max-w-2xl sm:mt-24"
         >
-          <div className="space-y-14 sm:space-y-16">
+          <div className="space-y-11 sm:space-y-16">
             {recentPosts.map((post) => (
               <Link
                 key={post.slug}
                 href={getLocalizedPath(locale, `/posts/${post.slug}`)}
                 className="group block transition-opacity duration-300 hover:opacity-75"
               >
-                <div className="flex items-baseline justify-between gap-6">
+                <div className="flex flex-col-reverse gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                   <h3 className="font-serif text-xl font-semibold tracking-[-0.015em] text-foreground sm:text-[22px]">
                     {post.title}
                   </h3>
                   <time
                     dateTime={post.date}
-                    className="shrink-0 text-sm tabular-nums text-subtle"
+                    className="shrink-0 font-mono text-xs tabular-nums text-subtle sm:font-sans sm:text-sm"
                   >
                     {post.date}
                   </time>
                 </div>
 
-                <p className="mt-3 line-clamp-2 text-[15px] leading-[1.8] text-muted sm:text-base">
+                <p className="mt-2.5 line-clamp-2 text-[15px] leading-[1.8] text-muted sm:mt-3 sm:text-base">
                   {post.description}
                 </p>
               </Link>

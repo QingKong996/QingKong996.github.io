@@ -27,13 +27,13 @@ export function PostListItem({ post, index = 0 }: { post: PostMeta; index?: numb
         href={getLocalizedPath(locale, `/posts/${post.slug}`)}
         className="group block py-8 transition-opacity hover:opacity-80 sm:py-10"
       >
-        <div className="flex items-baseline justify-between gap-6">
+        <div className="flex flex-col-reverse gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
           <h3 className="font-serif text-xl font-semibold tracking-[-0.015em] text-foreground sm:text-[22px]">
             {post.title}
           </h3>
           <time
             dateTime={post.date}
-            className="shrink-0 text-sm tabular-nums text-subtle"
+            className="shrink-0 font-mono text-xs tabular-nums text-subtle sm:font-sans sm:text-sm"
           >
             {post.date}
           </time>

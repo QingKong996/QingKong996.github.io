@@ -177,7 +177,7 @@ export function MobileToc({ headings }: { headings: TocHeading[] }) {
   const activeHeading = headings.find((h) => h.id === activeId) ?? headings[0];
 
   return (
-    <div data-pagefind-ignore className="border-y border-border py-3">
+    <div data-pagefind-ignore className="border-b border-border py-3.5">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

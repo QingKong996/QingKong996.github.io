@@ -236,7 +236,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
     <AnimatePresence>
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
+          className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-4 sm:px-4 sm:pt-[12vh]"
           role="dialog"
           aria-modal="true"
           aria-label={t("dialogLabel")}
@@ -268,14 +268,14 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                   setActiveIndex(0);
                 }}
                 placeholder={t("placeholder")}
-                className="w-full bg-transparent text-[15px] text-foreground placeholder:text-subtle focus:outline-none"
+                className="w-full bg-transparent text-base text-foreground placeholder:text-subtle focus:outline-none sm:text-[15px]"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label={t("clear")}
-                  className="rounded p-1 text-subtle transition-colors hover:text-foreground"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-subtle transition-colors hover:text-foreground sm:h-auto sm:w-auto sm:p-1"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -283,9 +283,11 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="font-mono text-xs text-subtle transition-colors hover:text-foreground"
+                aria-label={t("hintClose")}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-subtle transition-colors hover:text-foreground sm:h-auto sm:w-auto"
               >
-                ESC
+                <span className="hidden font-mono text-xs sm:inline">ESC</span>
+                <X className="h-4 w-4 sm:hidden" />
               </button>
             </div>
 
@@ -328,7 +330,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
               </span>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto p-1.5">
+            <div className="max-h-[60dvh] overflow-y-auto p-1.5 sm:max-h-[55vh]">
               {results.length === 0 ? (
                 <div className="py-12 text-center text-sm text-muted">
                   {t("empty", { query })}
@@ -355,25 +357,32 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
                             )}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-baseline gap-2">
-                              <span className="truncate text-[15px] font-medium text-foreground">
+                            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-2">
+                              <span className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground sm:truncate">
                                 {item.title}
                               </span>
-                              <span className="shrink-0 text-xs text-subtle">
-                                {item.type === "post" ? t("typePost") : t("typeWork")}
-                              </span>
-                              {item.dateOrYear ? (
-                                <span className="ml-auto shrink-0 font-mono text-xs tabular-nums text-subtle">
-                                  {item.dateOrYear}
+                              <div className="flex shrink-0 items-center gap-2 text-xs text-subtle sm:ml-auto">
+                                <span>
+                                  {item.type === "post" ? t("typePost") : t("typeWork")}
                                 </span>
-                              ) : null}
+                                {item.dateOrYear ? (
+                                  <>
+                                    <span aria-hidden="true" className="sm:hidden">
+                                      ·
+                                    </span>
+                                    <span className="font-mono tabular-nums">
+                                      {item.dateOrYear}
+                                    </span>
+                                  </>
+                                ) : null}
+                              </div>
                             </div>
-                            <p className="mt-0.5 line-clamp-1 text-sm text-muted">
+                            <p className="mt-1 line-clamp-1 text-sm text-muted sm:mt-0.5">
                               {item.description}
                             </p>
                           </div>
                           {active ? (
-                            <CornerDownLeft className="mt-1 h-3.5 w-3.5 shrink-0 text-muted" />
+                            <CornerDownLeft className="mt-1 hidden h-3.5 w-3.5 shrink-0 text-muted sm:block" />
                           ) : null}
                         </button>
                       </li>
@@ -383,7 +392,7 @@ export function SearchModal({ open, onClose, documents }: SearchModalProps) {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2.5 font-mono text-xs text-subtle">
+            <div className="hidden items-center justify-between border-t border-border/70 px-4 py-2.5 font-mono text-xs text-subtle sm:flex">
               <span>{t("hintNavigate")}</span>
               <span>{t("hintClose")}</span>
             </div>

@@ -110,13 +110,13 @@ export async function PostDetailView({
               <RevealLine immediate delay={0.18} />
 
               {hasToc ? (
-                <div className="mt-8 xl:hidden">
+                <div className="xl:hidden">
                   <MobileToc headings={headings} />
                 </div>
               ) : null}
 
               <Reveal immediate y={16} delay={0.2} duration={0.7}>
-                <div className="mt-12">{renderedContent}</div>
+                <div className="mt-10 sm:mt-12">{renderedContent}</div>
               </Reveal>
 
               <footer
@@ -147,20 +147,20 @@ export async function PostDetailView({
                     className="group flex flex-col items-start"
                   >
                     <span className="text-sm text-subtle">{t("prev")}</span>
-                    <span className="mt-1.5 line-clamp-1 text-base font-medium text-foreground decoration-border underline-offset-4 group-hover:underline">
+                    <span className="mt-1.5 line-clamp-2 text-base font-medium text-foreground decoration-border underline-offset-4 group-hover:underline sm:line-clamp-1">
                       {prevPost.title}
                     </span>
                   </Link>
                 ) : (
-                  <div />
+                  <div className="hidden sm:block" />
                 )}
                 {nextPost ? (
                   <Link
                     href={getLocalizedPath(locale, `/posts/${nextPost.slug}`)}
-                    className="group flex flex-col items-end text-right"
+                    className="group flex flex-col items-start text-left sm:items-end sm:text-right"
                   >
                     <span className="text-sm text-subtle">{t("next")}</span>
-                    <span className="mt-1.5 line-clamp-1 text-base font-medium text-foreground decoration-border underline-offset-4 group-hover:underline">
+                    <span className="mt-1.5 line-clamp-2 text-base font-medium text-foreground decoration-border underline-offset-4 group-hover:underline sm:line-clamp-1">
                       {nextPost.title}
                     </span>
                   </Link>
