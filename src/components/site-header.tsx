@@ -66,7 +66,7 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
             : "border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-4 px-6 sm:px-8">
+        <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
           <Link
             href={homeHref}
             className="inline-flex items-center gap-2.5 text-[15px] font-medium tracking-tight text-foreground transition-opacity hover:opacity-70"
@@ -96,8 +96,8 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
             <span>{LOCALE_META[locale].brandName}</span>
           </Link>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            <nav aria-label={t("ariaLabel")} className="mr-2 flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-0.5 sm:gap-2">
+            <nav aria-label={t("ariaLabel")} className="mr-1.5 flex h-14 items-center gap-3.5 sm:mr-2 sm:gap-5">
               {navItems.map((item) => {
                 const active = isActive(item.baseHref);
                 return (
@@ -105,7 +105,7 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
                     key={item.baseHref}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative py-1 text-[14px] transition-colors ${
+                    className={`relative inline-flex h-full items-center text-[14px] transition-colors ${
                       active
                         ? "font-medium text-foreground"
                         : "text-muted hover:text-foreground"
@@ -116,7 +116,7 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
                       <motion.span
                         layoutId="header-nav-underline"
                         transition={{ duration: 0.34, ease: EASE_APPLE }}
-                        className="absolute inset-x-0 -bottom-[14px] h-[1.5px] bg-foreground"
+                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-foreground"
                       />
                     ) : null}
                   </Link>
@@ -129,7 +129,7 @@ export function SiteHeader({ searchDocuments }: { searchDocuments: SearchDocumen
               onClick={() => setSearchOpen(true)}
               aria-label={t("searchLabel")}
               title={t("searchTitle")}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-foreground sm:h-8 sm:w-8"
             >
               <Search className="h-4 w-4" />
             </button>

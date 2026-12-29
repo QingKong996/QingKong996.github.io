@@ -26,7 +26,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border/60">
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-5 px-6 py-16 text-[13px] text-subtle sm:flex-row sm:px-8 sm:py-24">
+      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-5 px-6 pt-14 pb-[max(3.5rem,env(safe-area-inset-bottom))] text-[13px] text-subtle sm:flex-row sm:px-8 sm:py-24">
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
           <span className="text-muted">{meta.brandName}</span>
           <span aria-hidden="true" className="text-border">
@@ -37,7 +37,7 @@ export function SiteFooter() {
 
         <nav
           aria-label={t("navAriaLabel")}
-          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-muted"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-muted sm:gap-x-6 sm:gap-y-2"
         >
           {siteConfig.linktree.map((item) => {
             const label = item.title === "QQ 邮箱" ? t("qqMail") : item.title;

@@ -172,7 +172,7 @@ export const mdxComponents: MDXComponents = {
   hr: (props) => <hr className="my-10 border-border" {...props} />,
   table: ({ children, ...props }) => (
     <div className="my-8 overflow-x-auto border-y border-border">
-      <table className="w-full border-collapse text-left text-[15px]" {...props}>
+      <table className="w-full min-w-[32rem] border-collapse text-left text-[15px] sm:min-w-0" {...props}>
         {children}
       </table>
     </div>
@@ -188,12 +188,12 @@ export const mdxComponents: MDXComponents = {
     </tr>
   ),
   th: ({ children, ...props }) => (
-    <th className="px-4 py-3 font-medium" {...props}>
+    <th className="px-3 py-2.5 font-medium first:whitespace-nowrap sm:px-4 sm:py-3" {...props}>
       {children}
     </th>
   ),
   td: ({ children, ...props }) => (
-    <td className="px-4 py-3 text-muted" {...props}>
+    <td className="px-3 py-2.5 text-muted first:whitespace-nowrap sm:px-4 sm:py-3" {...props}>
       {children}
     </td>
   ),

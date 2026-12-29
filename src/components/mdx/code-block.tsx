@@ -31,7 +31,7 @@ export function CodeBlock({
         type="button"
         onClick={handleCopy}
         aria-label={t("copyAriaLabel")}
-        className="absolute right-3 top-3 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-background/90 px-2.5 py-1 text-xs text-muted opacity-0 transition hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+        className="absolute right-3 top-3 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded border border-border bg-background/90 px-2.5 py-1 text-xs text-muted opacity-85 transition hover:text-foreground focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
       >
         {copied ? (
           <>
