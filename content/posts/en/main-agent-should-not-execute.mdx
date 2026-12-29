@@ -1,0 +1,39 @@
+---
+title: "The Main Agent Should Not Execute"
+description: "Subagents should do the work while the human-facing main agent owns abstraction, orchestration, and alignment—separating management context from execution context, cutting friction and noise, and leaving scheduling to machines."
+date: "2026-12-29"
+draft: false
+featured: true
+---
+
+In multi-agent architectures, an increasingly clear boundary is emerging: subagents should do the work, and the main agent that interacts directly with humans should not execute tasks itself.
+
+## Separation of Abstraction Layers
+
+Splitting interaction from execution first expands the level of abstraction at which humans operate on a task.
+
+Talking to a coordinating main agent keeps the conversation at a **high level of abstraction**—focused on goals, boundaries, tradeoffs, and acceptance criteria. Talking to an executing subagent inevitably drops into a **low level of abstraction**, closer to the underlying implementation and filled with file paths, interface details, and concrete edits. Mixing both contexts inside a single conversation pulls humans into low-level mechanics and erodes their grasp of higher-level intent.
+
+> **Claude Code Agent Teams Delegate Mode** ([Claude Code Docs](https://code.claude.com/docs/en/agent-teams)): In multi-session workflows, Anthropic observed that when a team lead both coordinates and edits code directly, its primary context quickly drowns in implementation details. Delegate Mode explicitly locks the lead out of writing code so it stays strictly focused on delegation, synthesis, and high-level orchestration.
+>
+> **OpenAI Agents SDK Manager Pattern** ([OpenAI Agents SDK](https://openai.github.io/openai-agents-python/orchestration/)): In OpenAI's recommended "Agents as Tools" pattern, the user-facing Manager agent retains full control of the conversation and high-level intent, invoking specialist worker agents via `.as_tool()` without letting execution workers take over user interaction.
+
+## Friction and Context Noise
+
+Once the main agent stops executing directly, human-agent collaboration encounters far less friction, and process noise stays isolated outside the main conversation.
+
+Real execution entails hundreds of file reads, search dead ends, verbose command output, and iterative debugging. Dumping all of those intermediate artifacts into the primary context not only burdens humans with filtering irrelevant traces, but also dilutes the model's own attention and reasoning accuracy. Letting subagents absorb that low-level trial and error in isolated windows—returning only condensed outcomes and key decision points—keeps both human reading and main-agent judgment far cleaner.
+
+> **Chroma "Context Rot" Study** (Jul 2025, [research.trychroma.com/context-rot](https://research.trychroma.com/context-rot)): Across 194,480 controlled calls spanning 18 frontier models, every model's accuracy degraded as input length grew—well before hitting hard context limits. On LongMemEval conversational memory benchmarks, models performed substantially better given a focused ~300-token prompt than when the same facts were buried inside ~113,000 tokens of history, with similar distractors accelerating degradation further.
+>
+> **Anthropic Context Engineering Guide** (Sep 2025, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)): Anthropic identifies subagent architectures as a primary defense against context rot—each subagent can spend tens of thousands of tokens exploring and iterating in an isolated window, then discard its verbose trace and return only a distilled 1,000–2,000 token summary so the lead agent stays in a high-signal context.
+
+## Division of Scheduling and Alignment
+
+From an organizational standpoint, a well-designed main agent can coordinate multiple subagents faster and more smoothly than a human manually decomposing, dispatching, and tracking every thread.
+
+Humans are poorly suited to maintaining consistent context across a dozen parallel workers, tracking blockers, and dynamically reassigning subtasks—precisely the work an orchestrating agent handles well. Following that division of labor leads to a crisp boundary: the main agent orchestrates, dispatches, and aggregates subagents below, while owning **alignment with the human** above—reserving human attention for expressing intent, weighing preferences, and making final calls.
+
+> **Anthropic Multi-Agent Research System Evaluation** (Jun 2025, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)): Using Claude Opus 4 as a lead orchestrator dispatching parallel Claude Sonnet 4 subagents outperformed a single Claude Opus 4 agent by 90.2% on internal breadth-first research evaluations and cut complex query completion time by up to 90%. Attribution analysis showed that token throughput scaled across separate context windows accounted for 80% of performance variance.
+>
+> **Anthropic Internal Scaling Data** (Dec 2026, [Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents)): By October 2026, ~72% of internal agents operated in teams of 10 or more, with median research staff hitting daily peaks of 10 concurrent agents and the top 10% exceeding 50. At that concurrency density, humans cannot directly steer every execution worker—coordination and convergence must pass through an orchestrating layer.
