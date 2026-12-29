@@ -1,0 +1,39 @@
+---
+title: "Main Agent 不应该去执行"
+description: "Subagent 负责干活，面向人类的 Main Agent 负责抽象、编排与对齐：拆开管理语境与执行语境，降低摩擦与上下文噪音，让调度回归机器。"
+date: "2026-12-29"
+draft: false
+featured: true
+---
+
+在多 Agent 架构里，一个越来越清晰的边界是：Subagent 应该是干活的，直接和人类交互的 Main Agent 不应该亲自去执行。
+
+## 抽象层级的分离
+
+将「交互」与「执行」拆开，首先扩大的是人类对任务的抽象范围。
+
+与负责管理的 Main Agent 对话，语境停留在**高级抽象**——讨论的是目标、边界、取舍与验收标准；而与负责执行的 Subagent 对话，语境不可避免地落回**低级抽象**，更贴近底层实现，充斥着文件路径、接口细节与具体改动。把两种语境混在同一个对话窗口里，人很容易被拖入底层细节，反而丢掉对高层意图的把控。
+
+> **Claude Code Agent Teams 的 Delegate Mode**（[Claude Code Docs](https://code.claude.com/docs/en/agent-teams)）：在多会话协作实践中，Anthropic 发现当 Team Lead 同时承担协调与直接改代码两项职责时，主会话上下文很快会被底层实现细节淹没；因此专门引入了禁止主控直接写代码、仅保留派发与汇总职责的 Delegate Mode，强行把主控固定在高层编排语境。
+>
+> **OpenAI Agents SDK 的 Manager 模式**（[OpenAI Agents SDK](https://openai.github.io/openai-agents-python/orchestration/)）：在官方推荐的「Agents as Tools」架构中，面向用户的 Manager Agent 始终保有对话控制权与高层意图理解，通过 `.as_tool()` 将具体执行封装给下层专职 Agent，下层执行者不直接接管用户交互。
+
+## 摩擦与上下文噪音
+
+当 Main Agent 不再亲自下场执行，人机协作的摩擦会明显降低，大量过程噪音也会被直接隔离在主对话之外。
+
+真实执行往往伴随着成百上千次文件读取、检索试错、冗长命令输出与反复排错。如果这些中间产物全部堆进主上下文，不仅让人疲于过滤无关过程，也会直接稀释模型自身的注意力与推理精度。让 Subagent 在隔离上下文里消化底层试错，只把浓缩后的结果与关键分歧交回主线程，无论对人的阅读负担还是对 Main Agent 的判断质量，都干净得多。
+
+> **Chroma「Context Rot」研究**（2025-07，[research.trychroma.com/context-rot](https://research.trychroma.com/context-rot)）：对 18 个主流前沿模型执行 194,480 次受控调用后发现，远在触发上下文窗口上限之前，所有模型的准确率都会随输入增长而退化；在 LongMemEval 对话记忆测试中，模型在约 300 token 的精简语境下表现显著优于将同一事实埋入约 113,000 token 历史记录的情况，且相似干扰信息越多，性能衰减越剧烈。
+>
+> **Anthropic 上下文工程实践**（2025-09，[Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)）：Anthropic 将 Subagent 架构列为对抗上下文腐化的核心手段——每个 Subagent 可以在隔离窗口里消耗数万甚至更多 token 完成深度检索与试错，结束后直接丢弃冗长轨迹，只向主控返回约 1,000–2,000 token 的高度浓缩摘要，确保主控始终工作在高信噪比上下文中。
+
+## 调度与对齐的分工
+
+从组织效率来看，一个设计良好的 Main Agent 调度起多个 Subagent，比人类亲自拆解、派发和跟进能更快、也更方便地组织工作。
+
+人并不擅长同时向多个执行节点同步一致的背景说明、跟踪阻塞状态并动态重分配子任务，而这些恰恰是主控 Agent 擅长的工作。顺着这套分工往下推，职责边界就很明确：让 Main Agent 对下负责编排、调度与汇总 Subagent，对上则专门承接**与人类对齐**的任务——把人有限的注意力留在真正需要意图表达、偏好权衡与最终拍板的节点上。
+
+> **Anthropic 多 Agent 研究系统评测**（2025-06，[How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)）：采用 Claude Opus 4 作为 Lead Agent 统一规划并并行调度多个 Claude Sonnet 4 Subagent 的架构，在内部广度研究评测中比单一 Opus 4 Agent 提升了 90.2%，复杂查询耗时最高缩短 90%；归因分析显示，跨独立上下文窗口并行扩展带来的 token 吞吐本身就解释了 80% 的性能方差。
+>
+> **Anthropic 内部规模化协作数据**（2026-12，[Evidence from scaling agents at Anthropic](https://www.anthropic.com/institute/scaling-agents)）：到 2026 年 10 月，Anthropic 内部约 72% 的 Agent 已在 10 个及以上的协作组内运行，研发团队中位数员工日并发峰值达 10 个、前 10% 研究者超过 50 个——在这样的并发密度下，靠人直接逐一指挥每个执行节点已不可行，必须经由主控层完成编排与收敛。
