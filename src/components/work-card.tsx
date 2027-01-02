@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "motion/react";
+import SiGithub from "@icons-pack/react-simple-icons/icons/SiGithub";
 import { getLocalizedPath, type Locale } from "@/i18n/config";
 import type { WorkMeta } from "@/lib/content";
 import { EASE_APPLE } from "./motion";
@@ -25,7 +26,7 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
       }}
       className="py-8 sm:py-10"
     >
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <h3 className="font-serif text-xl font-semibold tracking-[-0.015em] text-foreground sm:text-2xl">
           <Link
             href={getLocalizedPath(locale, `/works/${work.slug}`)}
@@ -34,23 +35,14 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
             {work.title}
           </Link>
         </h3>
-        <span className="shrink-0 text-sm tabular-nums text-subtle">
-          {work.year}
-        </span>
-      </div>
-
-      <p className="mt-2.5 max-w-2xl text-[15px] leading-[1.75] text-muted sm:text-base">
-        {work.summary}
-      </p>
-
-      {work.repoUrl || work.demoUrl ? (
-        <div className="mt-4 flex items-center gap-5 text-[13px] text-subtle">
+        <div className="flex shrink-0 items-center gap-3.5 text-subtle">
+          <span className="text-sm tabular-nums">{work.year}</span>
           {work.demoUrl ? (
             <a
               href={work.demoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
+              className="text-[13px] transition-colors hover:text-foreground"
             >
               {t("visit")}
             </a>
@@ -60,13 +52,19 @@ export function WorkCard({ work, index = 0 }: { work: WorkMeta; index?: number }
               href={work.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-foreground"
+              aria-label={`${work.title} ${t("source")}`}
+              title="GitHub"
+              className="inline-flex items-center transition-colors hover:text-foreground"
             >
-              {t("source")}
+              <SiGithub size={15} title="" aria-hidden="true" />
             </a>
           ) : null}
         </div>
-      ) : null}
+      </div>
+
+      <p className="mt-2.5 max-w-2xl text-[15px] leading-[1.75] text-muted sm:text-base">
+        {work.summary}
+      </p>
     </motion.article>
   );
 }
