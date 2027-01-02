@@ -1,0 +1,53 @@
+---
+title: "HeuriMC"
+summary: "A Minecraft survival simulator, heuristic agent, and versioned benchmark framework featuring camera-limited first-person observations, accelerated headless runs, and a playable Fabric client mod."
+year: "2027"
+date: "2027-01-02"
+category: "AI Agent / Simulation"
+status: "In Progress"
+accent: "sky"
+featured: true
+order: 1
+repoUrl: "https://github.com/QingKong996/HeuriMC"
+techStack:
+  - Java 25
+  - Minecraft 26.4.1
+  - Fabric
+  - Carpet
+  - Gradle
+  - Python
+  - NumPy
+  - Matplotlib
+---
+
+<Callout type="info" title="Current Status">
+  The main branch archives the v0.1.0 simulator baseline, while `feat/survival-progression` has iterated through v0.9.0 toward v1.0.0 full game completion on Minecraft 26.4.1—spanning gathering, crafting, mining, Nether portals, and Blaze Rod objectives at up to 39.4x batch speedup across 209 random worlds.
+</Callout>
+
+## Overview
+
+HeuriMC is a Minecraft survival simulator, heuristic agent, and versioned benchmark suite built on Java 25 and Minecraft 26.4.1 (Fabric + Carpet), paired with a Python evaluation and plotting pipeline.
+
+Rather than exposing omniscient world state, HeuriMC constrains agents to a camera-limited first-person `Observation`: a raycast grid across the configured vertical and horizontal FOV out to 24 blocks performs occlusion checks and reports only visible block faces, unobstructed entities, crosshair reach, inventory, and vitals. This observation boundary is verified on every build by 23 automated vision checks (`verifyVision`) in an isolated world.
+
+Built on Carpet, the headless simulator supports accelerated `sprint` ticking, multi-worker local batches, and paired `realtime` vs. `sprint` snapshot replay checks. A companion Fabric client mod runs the exact same `SurvivalPolicy` directly inside a live Minecraft client (toggled via `F8`).
+
+## Modules
+
+| Module | Responsibility & Implementation |
+| --- | --- |
+| `core` | Policy contract (`Policy` / `Observation` / `Controls`) and pure heuristic `SurvivalPolicy`, covering gathering, crafting, smelting, mining, hazard escapes (water/fire/lava/falls), combat and shielding, Nether portal construction, Nether exploration, Stronghold search, and Ender Dragon fight |
+| `shared` | Shared first-person perception and raycast vision sampler (`Perception` / `Vision`) reused across headless simulation and the live client |
+| `simulation` | Headless Minecraft server runner built on Fabric Loader and Carpet with Gradle batch orchestration for accelerated `sprint` runs, snapshot replays, and multi-worker concurrency |
+| `client` | Fabric client mod enabling live in-game takeover by `SurvivalPolicy` via `F8` |
+| `benchmarks` | Python, NumPy, and Matplotlib benchmark runner and archiving pipeline producing versioned JSON summaries, track CSVs, replay comparisons, and progression charts |
+
+## Benchmark Progression
+
+| Release | Objective | Horizon (ticks) | Random Worlds | Batch Speedup |
+| --- | --- | :---: | :---: | :---: |
+| `0.1.0` | `survival` (movement probe baseline) | 1,200 | 24 | 3.0× |
+| `0.4.0` | `stone_pickaxe` | 2,400 | 24 | 8.9× |
+| `0.6.0` | `diamond_pickaxe` | 30,000 | 24 | 18.2× |
+| `0.8.0` | `nether` | 90,000 | 100 | 61.7× |
+| `0.9.0` | `blaze_rod` | 200,000 | 209 | 39.4× |

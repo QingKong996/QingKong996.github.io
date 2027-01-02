@@ -1,0 +1,53 @@
+---
+title: "HeuriMC"
+summary: "面向启发式智能体的 Minecraft 生存仿真与基准框架，基于第一人称有限视野观测、无头加速本地仿真与版本化评测体系，并配套可在客户端直接接管游玩的 Fabric 模组。"
+year: "2027"
+date: "2027-01-02"
+category: "AI Agent / 游戏仿真"
+status: "推进中"
+accent: "sky"
+featured: true
+order: 1
+repoUrl: "https://github.com/QingKong996/HeuriMC"
+techStack:
+  - Java 25
+  - Minecraft 26.4.1
+  - Fabric
+  - Carpet
+  - Gradle
+  - Python
+  - NumPy
+  - Matplotlib
+---
+
+<Callout type="info" title="当前进度">
+  主分支已归档 v0.1.0 基础仿真基线，`feat/survival-progression` 分支已迭代至 v0.9.0 并向 1.0.0 全流程通关推进，在 Minecraft 26.4.1 上覆盖采集、合成冶炼、挖矿、地狱门建造与烈焰棒目标，209 个随机世界批量评测最高达到 39.4× 加速。
+</Callout>
+
+## 项目简介
+
+HeuriMC 是一个面向纯代码启发式智能体的 Minecraft 生存仿真与评测框架，基于 Java 25 与 Minecraft 26.4.1（Fabric + Carpet）构建，并配套 Python 评测与可视化管线。
+
+与直接读取世界全量状态的脚本不同，HeuriMC 强制智能体仅通过第一人称有限视野的 `Observation` 决策：视野采样在给定垂直/水平视场角与 24 格距离内投射射线网格，严格做遮挡剔除，仅返回可见方块面、可见实体、准星目标以及物品栏与生命/饥饿状态；这套观测边界在每次构建时由独立世界里的 23 项自动化视觉用例（`verifyVision`）校验。
+
+仿真器基于 Carpet 支持无头高速 `sprint` 运行、多 Worker 并发批量评测以及实时/加速双轨快照回放校验，同时通过 Fabric 客户端模组将同一套 `SurvivalPolicy` 直接接入真实 Minecraft 客户端（游戏内按 `F8` 一键开关接管）。
+
+## 模块结构
+
+| 模块 | 职责与核心实现 |
+| --- | --- |
+| `core` | 策略契约（`Policy` / `Observation` / `Controls`）与纯启发式 `SurvivalPolicy`，包含采集、合成冶炼、挖矿、避险逃生（水/火/岩浆/高落差）、战斗与举盾、地狱门与下界探索、要塞搜寻及末影龙战子模块 |
+| `shared` | 服务端仿真与客户端模组复用的第一人称感知与射线视野采样（`Perception` / `Vision`） |
+| `simulation` | 基于 Fabric Loader 与 Carpet 的无头服务端仿真与 Gradle 批量调度任务，支持 `sprint` 加速、快照复现与并发多 Worker 执行 |
+| `client` | Fabric 客户端模组，在真实 Minecraft 客户端内通过 `F8` 切换 `SurvivalPolicy` 接管玩家控制 |
+| `benchmarks` | 基于 Python、NumPy 与 Matplotlib 的评测与归档脚本，生成版本化汇总、轨迹 CSV、回放一致性报告与进度图表 |
+
+## 基准演进
+
+| 版本 | 评测目标 | 单局时长（ticks） | 随机世界数 | 批量加速比 |
+| --- | --- | :---: | :---: | :---: |
+| `0.1.0` | `survival`（移动探针基线） | 1,200 | 24 | 3.0× |
+| `0.4.0` | `stone_pickaxe` | 2,400 | 24 | 8.9× |
+| `0.6.0` | `diamond_pickaxe` | 30,000 | 24 | 18.2× |
+| `0.8.0` | `nether` | 90,000 | 100 | 61.7× |
+| `0.9.0` | `blaze_rod` | 200,000 | 209 | 39.4× |

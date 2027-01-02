@@ -1,0 +1,56 @@
+---
+title: "DOCO"
+summary: "A pure classical computer-vision object detector (doco-vision) with zero neural networks or gradient descent, reaching 55.56% mAP@50 on PASCAL VOC 2007 test."
+year: "2027"
+date: "2027-01-01"
+category: "Computer Vision / Classical ML"
+status: "Open Source"
+accent: "amber"
+featured: true
+order: 2
+repoUrl: "https://github.com/QingKong996/doco-vision"
+techStack:
+  - Python 3.12
+  - NumPy
+  - SciPy
+  - OpenCV
+  - scikit-learn
+---
+
+<Callout type="info" title="VOC2007 Test Result">
+  Evaluated once from raw pixels across all 4,952 official PASCAL VOC 2007 test images under the 11-point AP@50 protocol, DOCO's final multi-stage pipeline achieves **55.56% mAP@50**—surpassing classical non-CNN SOTA Regionlets (41.7%) as well as ImageNet-pretrained Fast YOLOv1 (52.7%) and R-CNN AlexNet without bounding-box regression (54.2%).
+</Callout>
+
+## Overview
+
+DOCO (`doco-vision`, Detect Objects with Code Only) is a pure classical computer-vision and non-neural statistical object detector for the 20 PASCAL VOC classes.
+
+Both fitting and inference strictly forbid neural networks, pretrained backbones or features, neural teacher distillation, and gradient descent (no SGD, L-BFGS, GBDT, or MLPs). Every representation and solver is constructed from classical vision operators and closed-form linear algebra:
+
+- **Classical descriptors**: multi-scale RootSIFT, Opponent Lab chromatic gradients, uniform and dual-sign LBP, YCrCb/Lab/HSV color histograms, Canny contour and color-region proposals, integral feature maps, 6-band spatial + exterior context ring Fisher vectors (`crops_v2`), 7-cell spatial pyramid max-pooling + 10-region Log-Euclidean covariance (`regionlets_v1`), 24×24 mirrored landmark Fisher grids (`landmarks_v2`), and reflection-symmetric degree-4 boundary kernels (`shape_v2`).
+- **Non-neural statistical solvers**: PCA, diagonal GMM EM, K-Means viewpoint/pose sub-class clustering (120 sub-classes), closed-form Cholesky linear and multi-kernel Nyström Ridge (`scipy.linalg.blas.ssyrk` + `scipy.linalg.lapack.sposv`), and greedy variance-split `ExtraTreesRegressor`.
+
+## Official VOC2007 Test Comparison
+
+| Detector | Paradigm | VOC2007 test mAP@50 |
+| --- | --- | :---: |
+| DPM v5 (Felzenszwalb et al.) | Classical HOG + Latent SVM | 33.7% |
+| SegDPM + Context (CVPR 2013) | Classical parts + segmentation | 40.7% |
+| Regionlets (ICCV 2013) | Classical non-CNN SOTA | 41.7% |
+| Fast YOLOv1 (CVPR 2016) | ImageNet-pretrained CNN | 52.7% |
+| R-CNN AlexNet (CVPR 2014, no bbox reg) | ImageNet-pretrained CNN | 54.2% |
+| **DOCO (final multi-stage pipeline)** | **Pure classical CV + closed-form statistics (zero NN, zero GD)** | **55.56%** |
+| YOLOv1 (CVPR 2016) | ImageNet-pretrained CNN | 63.4% |
+
+## Repository Layout
+
+The root directory provides the standalone `0.11.0` CLI, while `experiments/` contains the final 55.56% multi-stage cascade pipeline:
+
+| Module | Responsibility & Implementation |
+| --- | --- |
+| `doco.py` / `evaluate.py` / `predict.py` | Standalone CLI (`0.11.0`) for training, evaluation, and raw-image / OpenCV BGR inference, reaching 44.89% mAP@50 on `VOC2007 val` in 11-view mode, backed by `test_*.py` unit tests |
+| `exp3_shape_v2.py` | Two-stage coarse-to-fine degree-4 symmetric boundary kernel box refiner and IoU predictor |
+| `exp4_crops_v2.py` | 6-band opponent-color + dual-LBP + exterior context ring Fisher verifier (Dual Heads A & B) |
+| `exp6_landmarks_v2.py` | 24×24, 192-word mirrored landmark Fisher grid encoder |
+| `exp10_regionlets_cov_maxpool.py` | Spatial pyramid max-pooling + 10-region Log-Euclidean covariance + 120 viewpoint sub-classes |
+| `exp7*` / `exp8` / `final_step*` | Unified proposal pool, 6-encoder multi-kernel Nyström Ridge cascade, pairwise spatial context graph, and `VOC2007 trainval` fitting / `VOC2007 test` raw-image inference pipeline |
