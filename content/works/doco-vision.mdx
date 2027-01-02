@@ -1,0 +1,56 @@
+---
+title: "DOCO"
+summary: "零神经网络、零预训练与零梯度下降的纯传统视觉目标检测器（doco-vision），在 PASCAL VOC 2007 官方测试集上取得 55.56% mAP@50。"
+year: "2027"
+date: "2027-01-01"
+category: "计算机视觉 / 传统算法"
+status: "开源项目"
+accent: "amber"
+featured: true
+order: 2
+repoUrl: "https://github.com/QingKong996/doco-vision"
+techStack:
+  - Python 3.12
+  - NumPy
+  - SciPy
+  - OpenCV
+  - scikit-learn
+---
+
+<Callout type="info" title="测试集成绩">
+  在 PASCAL VOC 2007 官方测试集全部 4,952 张原始图像上按 11 点 AP@50 协议单次评测，DOCO 最终多阶段管线达到 **55.56% mAP@50**——超过经典非 CNN 最高水平 Regionlets（41.7%），同时也高于基于 ImageNet 预训练 CNN 的 Fast YOLOv1（52.7%）与未含边框回归的 R-CNN AlexNet（54.2%）。
+</Callout>
+
+## 项目简介
+
+DOCO（`doco-vision`，Detect Objects with Code Only）是一个面向 PASCAL VOC 20 类目标检测的纯传统计算机视觉与非神经网络统计检测器。
+
+项目在拟合与推理全链路中严格禁止神经网络、预训练骨干/特征、神经教师蒸馏以及任何梯度下降优化（不使用 SGD、L-BFGS、GBDT 或 MLP），全部表示与求解均由传统视觉算子与闭式线性代数完成：
+
+- **传统视觉描述子**：多尺度 RootSIFT、Opponent Lab 色彩梯度、均匀与双符号 LBP、YCrCb/Lab/HSV 色彩直方图、Canny 轮廓与色域候选框、积分特征图、6 频带空间与外部上下文环 Fisher 向量（`crops_v2`）、7 格空间金字塔最大池化与 10 区域 Log-Euclidean 协方差（`regionlets_v1`）、24×24 镜像关键点 Fisher 网格（`landmarks_v2`），以及反射对称 4 次边界核（`shape_v2`）。
+- **非神经统计求解器**：PCA、对角协方差 GMM EM、K-Means 视角/姿态子类聚类（120 个子类）、基于 `scipy.linalg.blas.ssyrk` 与 `scipy.linalg.lapack.sposv` 的闭式 Cholesky 线性及多核 Nyström Ridge，以及贪心方差分裂 `ExtraTreesRegressor`。
+
+## VOC2007 官方测试集对比
+
+| 检测器 | 范式 | VOC2007 test mAP@50 |
+| --- | --- | :---: |
+| DPM v5（Felzenszwalb et al.） | 传统 HOG + Latent SVM | 33.7% |
+| SegDPM + Context（CVPR 2013） | 传统部件 + 语义分割 | 40.7% |
+| Regionlets（ICCV 2013） | 传统非 CNN SOTA | 41.7% |
+| Fast YOLOv1（CVPR 2016） | ImageNet 预训练 CNN | 52.7% |
+| R-CNN AlexNet（CVPR 2014，无边框回归） | ImageNet 预训练 CNN | 54.2% |
+| **DOCO（最终多阶段管线）** | **纯传统 CV + 闭式统计（零神经网络、零梯度下降）** | **55.56%** |
+| YOLOv1（CVPR 2016） | ImageNet 预训练 CNN | 63.4% |
+
+## 仓库结构
+
+根目录提供独立 CLI（`0.11.0`），`experiments/` 下提供最终 55.56% 多阶段级联管线：
+
+| 模块 | 职责与核心实现 |
+| --- | --- |
+| `doco.py` / `evaluate.py` / `predict.py` | 独立 CLI（`0.11.0`），覆盖端到端训练、评测与原始图像/OpenCV BGR 推理，11 视角快速模式在 `VOC2007 val` 达 44.89% mAP@50，附完整 `test_*.py` 单元测试 |
+| `exp3_shape_v2.py` | 两阶段粗到细 4 次对称边界核边框精修与 IoU 预测器 |
+| `exp4_crops_v2.py` | 6 频带 Opponent 色彩 + 双 LBP + 外部上下文环 Fisher 验证器（双头 A/B） |
+| `exp6_landmarks_v2.py` | 24×24、192 码本镜像关键点 Fisher 网格编码器 |
+| `exp10_regionlets_cov_maxpool.py` | 空间金字塔最大池化 + 10 区域 Log-Euclidean 协方差 + 120 视角子类编码器 |
+| `exp7*` / `exp8` / `final_step*` | 统一候选池、6 编码器多核 Nyström Ridge 级联、成对空间上下文图，以及 `VOC2007 trainval` 拟合与 `VOC2007 test` 端到端推理脚本 |
